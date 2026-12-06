@@ -48,6 +48,9 @@ export function CalendarPage() {
   const selectedDayObj = allDays.find((d) => d.iso === selectedIso);
   const selectedEntry = getDayEntry(state, selectedIso);
   const selectedTasks = taskSets[selectedEntry.energy] ?? taskSets.normal;
+  const selectedCompletedCount = selectedEntry.checks.filter(
+    (i) => i >= 0 && i < selectedTasks.length
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -161,7 +164,7 @@ export function CalendarPage() {
             </h3>
 
             <p className="mt-1 text-xs text-muted">
-              {selectedEntry.checks.length} of {selectedTasks.length} tasks
+              {selectedCompletedCount} of {selectedTasks.length} tasks
               completed
             </p>
 

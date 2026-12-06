@@ -41,7 +41,9 @@ export function DailyTrackerPage() {
   const { totalDays, phases, taskSets } = state.planConfig;
   const entry = getDayEntry(state, selectedDate);
   const tasks = taskSets[entry.energy] ?? taskSets.normal;
-  const completedCount = entry.checks.length;
+  const completedCount = entry.checks.filter(
+    (i) => i >= 0 && i < tasks.length
+  ).length;
   const dailyPct =
     tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
 

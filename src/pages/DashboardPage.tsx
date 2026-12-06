@@ -28,7 +28,9 @@ export function DashboardPage() {
   const { phases, taskSets, weeklyTargets } = state.planConfig;
   const todayEntry = getDayEntry(state, metrics.today);
   const todayTasks = taskSets[todayEntry.energy] ?? taskSets.normal;
-  const completedCount = todayEntry.checks.length;
+  const completedCount = todayEntry.checks.filter(
+    (i) => i >= 0 && i < todayTasks.length
+  ).length;
   const dailyPct =
     todayTasks.length > 0
       ? Math.round((completedCount / todayTasks.length) * 100)

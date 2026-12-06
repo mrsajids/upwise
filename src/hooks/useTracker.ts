@@ -113,7 +113,6 @@ export function useTracker() {
       persistDayEntry(dateIso, {
         ...current,
         energy,
-        checks: [],
       });
     },
     [state, persistDayEntry]
