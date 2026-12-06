@@ -1,0 +1,507 @@
+import { useState } from 'react';
+import { useTracker } from '../hooks/useTracker';
+import type {
+  EnergyMode,
+  PlanConfig,
+  RoadmapPhase,
+  TaskDefinition,
+  WeeklyTargetItem,
+} from '../types/tracker';
+
+const ENERGY_MODES: { value: EnergyMode; label: string }[] = [
+  { value: 'minimum', label: 'Low · 20 min' },
+  { value: 'normal', label: 'Normal · 75–90 min' },
+  { value: 'high', label: 'High · 2 hrs' },
+];
+
+export function CustomizePlanPage() {
+  const { state, syncStatus, updatePlanConfig, resetPlanConfig } = useTracker();
+  const [draftOverride, setDraftOverride] = useState<PlanConfig | null>(null);
+  const [activeEnergy, setActiveEnergy] = useState<EnergyMode>('normal');
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+
+  const draft = draftOverride ?? state.planConfig;
+
+  function setDraft(updater: (prev: PlanConfig) => PlanConfig) {
+    setDraftOverride((prev) => updater(prev ?? state.planConfig));
+  }
+
+  function handleSave() {
+    updatePlanConfig(draft);
+    setDraftOverride(null);
+    setSavedNotice('Custom plan saved and synced to cloud.');
+  }
+
+  function handleReset() {
+    resetPlanConfig();
+    setDraftOverride(null);
+    setSavedNotice('Plan reset to the default 60-day template.');
+  }
+
+  function updatePhase(
+    index: number,
+    patch: Partial<RoadmapPhase>
+  ) {
+    setDraft((prev) => ({
+      ...prev,
+      phases: prev.phases.map((p, i) => (i === index ? { ...p, ...patch } : p)),
+    }));
+  }
+
+  function addPhase() {
+    setDraft((prev) => {
+      const lastEnd = prev.phases[prev.phases.length - 1]?.endDay ?? 0;
+      const startDay = Math.min(prev.totalDays, lastEnd + 1);
+      return {
+        ...prev,
+        phases: [
+          ...prev.phases,
+          {
+            id: `phase-${Date.now()}`,
+            title: 'New phase',
+            topics: 'Add focus topics here',
+            startDay,
+            endDay: prev.totalDays,
+          },
+        ],
+      };
+    });
+  }
+
+  function removePhase(index: number) {
+    setDraft((prev) => {
+      if (prev.phases.length <= 1) return prev;
+      return {
+        ...prev,
+        phases: prev.phases.filter((_, i) => i !== index),
+      };
+    });
+  }
+
+  function updateTask(
+    mode: EnergyMode,
+    index: number,
+    patch: Partial<TaskDefinition>
+  ) {
+    setDraft((prev) => ({
+      ...prev,
+      taskSets: {
+        ...prev.taskSets,
+        [mode]: prev.taskSets[mode].map((t, i) =>
+          i === index ? { ...t, ...patch } : t
+        ),
+      },
+    }));
+  }
+
+  function addTask(mode: EnergyMode) {
+    setDraft((prev) => ({
+      ...prev,
+      taskSets: {
+        ...prev.taskSets,
+        [mode]: [
+          ...prev.taskSets[mode],
+          { title: 'New study task', detail: '20 min · Describe the output' },
+        ],
+      },
+    }));
+  }
+
+  function removeTask(mode: EnergyMode, index: number) {
+    setDraft((prev) => {
+      if (prev.taskSets[mode].length <= 1) return prev;
+      return {
+        ...prev,
+        taskSets: {
+          ...prev.taskSets,
+          [mode]: prev.taskSets[mode].filter((_, i) => i !== index),
+        },
+      };
+    });
+  }
+
+  function updateWeeklyTarget(
+    index: number,
+    patch: Partial<WeeklyTargetItem>
+  ) {
+    setDraft((prev) => ({
+      ...prev,
+      weeklyTargets: prev.weeklyTargets.map((item, i) =>
+        i === index ? { ...item, ...patch } : item
+      ),
+    }));
+  }
+
+  function addWeeklyTarget() {
+    setDraft((prev) => ({
+      ...prev,
+      weeklyTargets: [
+        ...prev.weeklyTargets,
+        { label: 'New target', target: '1–2' },
+      ],
+    }));
+  }
+
+  function removeWeeklyTarget(index: number) {
+    setDraft((prev) => {
+      if (prev.weeklyTargets.length <= 1) return prev;
+      return {
+        ...prev,
+        weeklyTargets: prev.weeklyTargets.filter((_, i) => i !== index),
+      };
+    });
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-line">
+        <div>
+          <h2 className="text-lg font-bold text-ink">Customize your plan</h2>
+          <p className="mt-0.5 text-xs text-muted">
+            Adjust duration, targets, roadmap phases, and daily energy-mode
+            tasks to fit your schedule.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleReset}
+            className="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-surface"
+          >
+            Reset to default
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={syncStatus === 'saving'}
+            className="rounded-xl bg-brand-500 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-brand-500/20 transition hover:bg-brand-600 disabled:opacity-60"
+          >
+            {syncStatus === 'saving' ? 'Saving…' : 'Save custom plan'}
+          </button>
+        </div>
+      </div>
+
+      {savedNotice && (
+        <div
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-700"
+          role="status"
+        >
+          {savedNotice}
+        </div>
+      )}
+
+      {/* General & Targets */}
+      <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+        <h3 className="text-base font-bold text-ink">Plan duration & goals</h3>
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label
+              htmlFor="totalDays"
+              className="mb-1.5 block text-xs font-semibold text-muted"
+            >
+              Total plan days
+            </label>
+            <input
+              id="totalDays"
+              type="number"
+              min={7}
+              max={365}
+              value={draft.totalDays}
+              onChange={(e) =>
+                setDraft((prev) => ({
+                  ...prev,
+                  totalDays: Math.max(7, Number(e.target.value) || 60),
+                }))
+              }
+              className="w-full rounded-xl border border-line px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="dsaTarget"
+              className="mb-1.5 block text-xs font-semibold text-muted"
+            >
+              DSA problems target
+            </label>
+            <input
+              id="dsaTarget"
+              type="number"
+              min={1}
+              value={draft.dsaTarget}
+              onChange={(e) =>
+                setDraft((prev) => ({
+                  ...prev,
+                  dsaTarget: Math.max(1, Number(e.target.value) || 64),
+                }))
+              }
+              className="w-full rounded-xl border border-line px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="appsTarget"
+              className="mb-1.5 block text-xs font-semibold text-muted"
+            >
+              Applications target
+            </label>
+            <input
+              id="appsTarget"
+              type="number"
+              min={1}
+              value={draft.applicationsTarget}
+              onChange={(e) =>
+                setDraft((prev) => ({
+                  ...prev,
+                  applicationsTarget: Math.max(1, Number(e.target.value) || 60),
+                }))
+              }
+              className="w-full rounded-xl border border-line px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Roadmap Phases */}
+      <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-bold text-ink">Roadmap phases</h3>
+            <p className="mt-0.5 text-xs text-muted">
+              Customize day ranges, phase names, and focus topics.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={addPhase}
+            className="rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-slate-200/60"
+          >
+            + Add phase
+          </button>
+        </div>
+
+        <div className="mt-4 space-y-3">
+          {draft.phases.map((phase, idx) => (
+            <div
+              key={phase.id}
+              className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-surface/40 p-4 sm:grid-cols-12"
+            >
+              <div className="sm:col-span-4">
+                <label className="mb-1 block text-[11px] font-semibold text-muted">
+                  Phase title
+                </label>
+                <input
+                  type="text"
+                  value={phase.title}
+                  onChange={(e) => updatePhase(idx, { title: e.target.value })}
+                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-[11px] font-semibold text-muted">
+                  Start day
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  value={phase.startDay}
+                  onChange={(e) =>
+                    updatePhase(idx, {
+                      startDay: Math.max(1, Number(e.target.value) || 1),
+                    })
+                  }
+                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-[11px] font-semibold text-muted">
+                  End day
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  value={phase.endDay}
+                  onChange={(e) =>
+                    updatePhase(idx, {
+                      endDay: Math.max(1, Number(e.target.value) || 1),
+                    })
+                  }
+                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                />
+              </div>
+              <div className="sm:col-span-3">
+                <label className="mb-1 block text-[11px] font-semibold text-muted">
+                  Topics
+                </label>
+                <input
+                  type="text"
+                  value={phase.topics}
+                  onChange={(e) => updatePhase(idx, { topics: e.target.value })}
+                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                />
+              </div>
+              <div className="flex items-end sm:col-span-1">
+                <button
+                  type="button"
+                  onClick={() => removePhase(idx)}
+                  disabled={draft.phases.length <= 1}
+                  className="w-full rounded-lg border border-line bg-white px-2 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Daily Tasks by Energy Mode */}
+      <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-bold text-ink">
+              Daily tasks by energy mode
+            </h3>
+            <p className="mt-0.5 text-xs text-muted">
+              Configure the checklist items for Low, Normal, and High energy
+              days.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => addTask(activeEnergy)}
+            className="rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-slate-200/60"
+          >
+            + Add task
+          </button>
+        </div>
+
+        <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-surface p-1">
+          {ENERGY_MODES.map((m) => (
+            <button
+              key={m.value}
+              type="button"
+              onClick={() => setActiveEnergy(m.value)}
+              className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                activeEnergy === m.value
+                  ? 'bg-white text-brand-600 shadow-xs ring-1 ring-brand-500/20'
+                  : 'text-muted hover:text-ink'
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-4 space-y-2.5">
+          {draft.taskSets[activeEnergy].map((task, idx) => (
+            <div
+              key={`${activeEnergy}-${idx}`}
+              className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-surface/40 p-3.5 sm:grid-cols-12"
+            >
+              <div className="sm:col-span-4">
+                <label className="mb-1 block text-[11px] font-semibold text-muted">
+                  Task title
+                </label>
+                <input
+                  type="text"
+                  value={task.title}
+                  onChange={(e) =>
+                    updateTask(activeEnergy, idx, { title: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                />
+              </div>
+              <div className="sm:col-span-7">
+                <label className="mb-1 block text-[11px] font-semibold text-muted">
+                  Duration & description
+                </label>
+                <input
+                  type="text"
+                  value={task.detail}
+                  onChange={(e) =>
+                    updateTask(activeEnergy, idx, { detail: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                />
+              </div>
+              <div className="flex items-end sm:col-span-1">
+                <button
+                  type="button"
+                  onClick={() => removeTask(activeEnergy, idx)}
+                  disabled={draft.taskSets[activeEnergy].length <= 1}
+                  className="w-full rounded-lg border border-line bg-white px-2 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Weekly Targets */}
+      <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-bold text-ink">Weekly targets</h3>
+            <p className="mt-0.5 text-xs text-muted">
+              Adjust your weekly direction benchmarks.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={addWeeklyTarget}
+            className="rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-slate-200/60"
+          >
+            + Add target
+          </button>
+        </div>
+
+        <div className="mt-4 space-y-2.5">
+          {draft.weeklyTargets.map((item, idx) => (
+            <div
+              key={idx}
+              className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-surface/40 p-3.5 sm:grid-cols-12"
+            >
+              <div className="sm:col-span-7">
+                <input
+                  type="text"
+                  value={item.label}
+                  onChange={(e) =>
+                    updateWeeklyTarget(idx, { label: e.target.value })
+                  }
+                  placeholder="Metric name"
+                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                />
+              </div>
+              <div className="sm:col-span-4">
+                <input
+                  type="text"
+                  value={item.target}
+                  onChange={(e) =>
+                    updateWeeklyTarget(idx, { target: e.target.value })
+                  }
+                  placeholder="Target (e.g. 5–6)"
+                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                />
+              </div>
+              <div className="sm:col-span-1">
+                <button
+                  type="button"
+                  onClick={() => removeWeeklyTarget(idx)}
+                  disabled={draft.weeklyTargets.length <= 1}
+                  className="w-full rounded-lg border border-line bg-white px-2 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

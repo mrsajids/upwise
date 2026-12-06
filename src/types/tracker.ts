@@ -41,8 +41,36 @@ export interface WeekReview {
   notes: string;
 }
 
+export interface TaskDefinition {
+  title: string;
+  detail: string;
+}
+
+export interface RoadmapPhase {
+  id: string;
+  title: string;
+  topics: string;
+  startDay: number;
+  endDay: number;
+}
+
+export interface WeeklyTargetItem {
+  label: string;
+  target: string;
+}
+
+export interface PlanConfig {
+  totalDays: number;
+  dsaTarget: number;
+  applicationsTarget: number;
+  phases: RoadmapPhase[];
+  taskSets: Record<EnergyMode, TaskDefinition[]>;
+  weeklyTargets: WeeklyTargetItem[];
+}
+
 export interface TrackerState {
   start: string;
+  planConfig: PlanConfig;
   days: Record<string, DayEntry>;
   pipeline: PipelineData;
   applicationsList: JobApplication[];
@@ -50,8 +78,3 @@ export interface TrackerState {
 }
 
 export type SyncStatus = 'loading' | 'saving' | 'synced' | 'error';
-
-export interface TaskDefinition {
-  title: string;
-  detail: string;
-}

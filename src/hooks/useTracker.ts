@@ -3,10 +3,11 @@ import { trackerService } from '../services/trackerService';
 import type {
   DayEntry,
   EnergyMode,
+  PlanConfig,
   SyncStatus,
   TrackerState,
 } from '../types/tracker';
-import { getDayEntry } from '../utils/trackerMetrics';
+import { createDefaultPlanConfig, getDayEntry } from '../utils/trackerMetrics';
 import { useAuth } from './useAuth';
 
 export function useTracker() {
@@ -128,6 +129,36 @@ export function useTracker() {
     [state, persistDayEntry]
   );
 
+  const updatePlanConfig = useCallback(
+    (planConfig: PlanConfig) => {
+      setState((prev) => {
+        const next = { ...prev, planConfig };
+        trackerService.saveLocal(next);
+        return next;
+      });
+      if (user) {
+        void runCloudWrite(() =>
+          trackerService.upsertProfile(user.id, { planConfig })
+        );
+      }
+    },
+    [user, runCloudWrite]
+  );
+
+  const resetPlanConfig = useCallback(() => {
+    const defaultConfig = createDefaultPlanConfig();
+    setState((prev) => {
+      const next = { ...prev, planConfig: defaultConfig };
+      trackerService.saveLocal(next);
+      return next;
+    });
+    if (user) {
+      void runCloudWrite(() =>
+        trackerService.upsertProfile(user.id, { planConfig: null })
+      );
+    }
+  }, [user, runCloudWrite]);
+
   return {
     state,
     syncStatus,
@@ -135,5 +166,7 @@ export function useTracker() {
     setStartDate,
     setEnergyMode,
     toggleTask,
+    updatePlanConfig,
+    resetPlanConfig,
   };
 }

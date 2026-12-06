@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { CustomizePlanPage } from './pages/CustomizePlanPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { SectionPlaceholderPage } from './pages/SectionPlaceholderPage';
@@ -63,6 +64,7 @@ function App() {
               />
             }
           />
+          <Route path="/customize" element={<CustomizePlanPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

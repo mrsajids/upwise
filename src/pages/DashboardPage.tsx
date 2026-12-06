@@ -5,8 +5,6 @@ import {
   calculateDashboardMetrics,
   getCurrentWeekDates,
   getDayEntry,
-  ROADMAP_PHASES,
-  TASK_SETS,
 } from '../utils/trackerMetrics';
 
 const ENERGY_OPTIONS: { value: EnergyMode; label: string; duration: string }[] =
@@ -15,14 +13,6 @@ const ENERGY_OPTIONS: { value: EnergyMode; label: string; duration: string }[] =
     { value: 'normal', label: 'Normal', duration: '75–90 min' },
     { value: 'high', label: 'High', duration: '2 hrs' },
   ];
-
-const WEEKLY_TARGETS = [
-  { label: 'Study days', target: '5–6' },
-  { label: 'DSA problems', target: '6–8' },
-  { label: 'Technical topics', target: '2–3' },
-  { label: 'SprintIQ sessions', target: '2' },
-  { label: 'Applications', target: '5–10' },
-];
 
 export function DashboardPage() {
   const {
@@ -35,14 +25,19 @@ export function DashboardPage() {
   } = useTracker();
 
   const metrics = calculateDashboardMetrics(state);
+  const { phases, taskSets, weeklyTargets } = state.planConfig;
   const todayEntry = getDayEntry(state, metrics.today);
-  const todayTasks = TASK_SETS[todayEntry.energy] ?? TASK_SETS.normal;
+  const todayTasks = taskSets[todayEntry.energy] ?? taskSets.normal;
   const completedCount = todayEntry.checks.length;
   const dailyPct =
     todayTasks.length > 0
       ? Math.round((completedCount / todayTasks.length) * 100)
       : 0;
-  const weekDates = getCurrentWeekDates(state.start, metrics.currentDay);
+  const weekDates = getCurrentWeekDates(
+    state.start,
+    metrics.currentDay,
+    metrics.totalDays
+  );
 
   const habitStatus =
     completedCount === 0
@@ -72,7 +67,7 @@ export function DashboardPage() {
           <div className="max-w-xl">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-xs">
-                Day {metrics.currentDay} of 60 · {metrics.phase}
+                Day {metrics.currentDay} of {metrics.totalDays} · {metrics.phase}
               </span>
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${syncBadge.style}`}
@@ -140,7 +135,10 @@ export function DashboardPage() {
             </span>
           </div>
           <p className="mt-3 text-2xl font-bold tracking-tight text-ink">
-            Day {metrics.currentDay} <span className="text-base font-medium text-muted">/ 60</span>
+            Day {metrics.currentDay}{' '}
+            <span className="text-base font-medium text-muted">
+              / {metrics.totalDays}
+            </span>
           </p>
           <p className="mt-1 text-xs text-muted">{metrics.phase}</p>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface">
@@ -184,9 +182,14 @@ export function DashboardPage() {
             </span>
           </div>
           <p className="mt-3 text-2xl font-bold tracking-tight text-ink">
-            {metrics.dsaTotal} <span className="text-base font-medium text-muted">/ 64</span>
+            {metrics.dsaTotal}{' '}
+            <span className="text-base font-medium text-muted">
+              / {metrics.dsaTarget}
+            </span>
           </p>
-          <p className="mt-1 text-xs text-muted">Target: 64 Java DSA problems</p>
+          <p className="mt-1 text-xs text-muted">
+            Target: {metrics.dsaTarget} Java DSA problems
+          </p>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface">
             <div
               className="h-full rounded-full bg-amber-500 transition-all"
@@ -207,7 +210,9 @@ export function DashboardPage() {
           <p className="mt-3 text-2xl font-bold tracking-tight text-ink">
             {metrics.applications}
           </p>
-          <p className="mt-1 text-xs text-muted">Target: 50–60 quality applications</p>
+          <p className="mt-1 text-xs text-muted">
+            Target: {metrics.applicationsTarget} quality applications
+          </p>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface">
             <div
               className="h-full rounded-full bg-indigo-500 transition-all"
@@ -326,21 +331,23 @@ export function DashboardPage() {
           <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-ink">60-day roadmap</h3>
+                <h3 className="text-base font-bold text-ink">
+                  {metrics.totalDays}-day roadmap
+                </h3>
                 <p className="mt-0.5 text-xs text-muted">
                   Primary track: React + Full Stack. Secondary: Java & Spring.
                 </p>
               </div>
               <Link
-                to="/roadmap"
+                to="/customize"
                 className="text-xs font-semibold text-brand-500 hover:text-brand-600"
               >
-                View details →
+                Customize plan →
               </Link>
             </div>
 
             <div className="mt-4 space-y-3">
-              {ROADMAP_PHASES.map((phase) => {
+              {phases.map((phase) => {
                 const isActive =
                   metrics.currentDay >= phase.startDay &&
                   metrics.currentDay <= phase.endDay;
@@ -359,7 +366,7 @@ export function DashboardPage() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-bold text-ink">
-                        {phase.range} · {phase.title}
+                        Days {phase.startDay}–{phase.endDay} · {phase.title}
                       </span>
                       {isActive && (
                         <span className="rounded-full bg-brand-500 px-2.5 py-0.5 text-[11px] font-semibold text-white">
@@ -481,7 +488,7 @@ export function DashboardPage() {
               Use these as direction, not pressure.
             </p>
             <dl className="mt-4 divide-y divide-line text-sm">
-              {WEEKLY_TARGETS.map((row) => (
+              {weeklyTargets.map((row) => (
                 <div
                   key={row.label}
                   className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0"

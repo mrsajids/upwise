@@ -3,12 +3,14 @@ import type {
   DayEntry,
   EnergyMode,
   JobApplication,
+  PlanConfig,
   TrackerState,
   WeekReview,
 } from '../types/tracker';
 import {
   computePipelineFromApplications,
   createDefaultState,
+  normalizePlanConfig,
   normalizeTrackerState,
   todayISO,
 } from '../utils/trackerMetrics';
@@ -21,6 +23,7 @@ interface ProfileRow {
   plan_start_date: string;
   dsa_total: number;
   mock_total: number;
+  plan_config: unknown;
 }
 
 interface DailyLogRow {
@@ -71,7 +74,7 @@ export const trackerService = {
     const [profileRes, daysRes, weeksRes, appsRes] = await Promise.all([
       supabase
         .from('tracker_profiles')
-        .select('user_id, plan_start_date, dsa_total, mock_total')
+        .select('user_id, plan_start_date, dsa_total, mock_total, plan_config')
         .eq('user_id', userId)
         .maybeSingle<ProfileRow>(),
       supabase
@@ -99,11 +102,12 @@ export const trackerService = {
 
     let profile = profileRes.data;
     if (!profile) {
-      const defaultProfile = {
+      const defaultProfile: ProfileRow = {
         user_id: userId,
         plan_start_date: todayISO(),
         dsa_total: 0,
         mock_total: 0,
+        plan_config: null,
       };
       const { error: insertErr } = await supabase
         .from('tracker_profiles')
@@ -146,6 +150,7 @@ export const trackerService = {
 
     const state: TrackerState = {
       start: profile.plan_start_date,
+      planConfig: normalizePlanConfig(profile.plan_config),
       days,
       weeks,
       applicationsList,
@@ -162,7 +167,12 @@ export const trackerService = {
 
   async upsertProfile(
     userId: string,
-    patch: Partial<{ planStartDate: string; dsaTotal: number; mockTotal: number }>
+    patch: Partial<{
+      planStartDate: string;
+      dsaTotal: number;
+      mockTotal: number;
+      planConfig: PlanConfig | null;
+    }>
   ): Promise<void> {
     const payload: Record<string, unknown> = { user_id: userId };
     if (patch.planStartDate !== undefined) {
@@ -170,6 +180,7 @@ export const trackerService = {
     }
     if (patch.dsaTotal !== undefined) payload.dsa_total = patch.dsaTotal;
     if (patch.mockTotal !== undefined) payload.mock_total = patch.mockTotal;
+    if (patch.planConfig !== undefined) payload.plan_config = patch.planConfig;
 
     const { error } = await supabase
       .from('tracker_profiles')

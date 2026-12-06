@@ -32,6 +32,10 @@ const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
     title: '60-Day Calendar',
     subtitle: 'Review or update any day in your 60-day plan',
   },
+  '/customize': {
+    title: 'Customize Plan',
+    subtitle: 'Tailor duration, targets, phases, and daily tasks',
+  },
 };
 
 export function Navbar({ onMenuClick }: NavbarProps) {

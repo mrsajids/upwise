@@ -14,15 +14,19 @@ begin
 end;
 $$;
 
--- 1. User tracker profile (plan start date & aggregate counters)
+-- 1. User tracker profile (plan start date, targets & custom plan config)
 create table if not exists public.tracker_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   plan_start_date date not null default current_date,
   dsa_total integer not null default 0 check (dsa_total >= 0),
   mock_total integer not null default 0 check (mock_total >= 0),
+  plan_config jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.tracker_profiles
+  add column if not exists plan_config jsonb;
 
 drop trigger if exists trg_tracker_profiles_updated_at on public.tracker_profiles;
 create trigger trg_tracker_profiles_updated_at

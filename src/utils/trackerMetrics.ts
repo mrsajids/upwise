@@ -3,6 +3,8 @@ import type {
   EnergyMode,
   JobApplication,
   PipelineData,
+  PlanConfig,
+  RoadmapPhase,
   TaskDefinition,
   TrackerState,
 } from '../types/tracker';
@@ -60,40 +62,102 @@ export const TASK_SETS: Record<EnergyMode, TaskDefinition[]> = {
   ],
 };
 
-export const ROADMAP_PHASES = [
+export const ROADMAP_PHASES: RoadmapPhase[] = [
   {
-    id: 1,
-    range: 'Days 1–14',
+    id: 'phase-1',
     title: 'Fundamentals',
     topics: 'JavaScript, React, TypeScript, testing, arrays & strings in Java',
     startDay: 1,
     endDay: 14,
   },
   {
-    id: 2,
-    range: 'Days 15–28',
+    id: 'phase-2',
     title: 'Full Stack',
     topics: 'Node.js, Express, REST APIs, JWT, PostgreSQL, Prisma & core DSA',
     startDay: 15,
     endDay: 28,
   },
   {
-    id: 3,
-    range: 'Days 29–42',
+    id: 'phase-3',
     title: 'Engineering Interviews',
     topics: 'Frontend/backend system design, MFE, Docker, AWS, Nginx & mocks',
     startDay: 29,
     endDay: 42,
   },
   {
-    id: 4,
-    range: 'Days 43–60',
+    id: 'phase-4',
     title: 'Interview Execution',
     topics: 'Revision, timed DSA, mock interviews, follow-ups & offer prep',
     startDay: 43,
     endDay: 60,
   },
 ];
+
+export const DEFAULT_WEEKLY_TARGETS = [
+  { label: 'Study days', target: '5–6' },
+  { label: 'DSA problems', target: '6–8' },
+  { label: 'Technical topics', target: '2–3' },
+  { label: 'SprintIQ sessions', target: '2' },
+  { label: 'Applications', target: '5–10' },
+];
+
+export function createDefaultPlanConfig(): PlanConfig {
+  return {
+    totalDays: 60,
+    dsaTarget: 64,
+    applicationsTarget: 60,
+    phases: ROADMAP_PHASES.map((p) => ({ ...p })),
+    taskSets: {
+      minimum: TASK_SETS.minimum.map((t) => ({ ...t })),
+      normal: TASK_SETS.normal.map((t) => ({ ...t })),
+      high: TASK_SETS.high.map((t) => ({ ...t })),
+    },
+    weeklyTargets: DEFAULT_WEEKLY_TARGETS.map((w) => ({ ...w })),
+  };
+}
+
+export function normalizePlanConfig(raw: unknown): PlanConfig {
+  const fallback = createDefaultPlanConfig();
+  if (!raw || typeof raw !== 'object') return fallback;
+  const data = raw as Partial<PlanConfig>;
+
+  return {
+    totalDays:
+      typeof data.totalDays === 'number' && data.totalDays >= 1
+        ? Math.min(365, Math.round(data.totalDays))
+        : fallback.totalDays,
+    dsaTarget:
+      typeof data.dsaTarget === 'number' && data.dsaTarget >= 1
+        ? Math.round(data.dsaTarget)
+        : fallback.dsaTarget,
+    applicationsTarget:
+      typeof data.applicationsTarget === 'number' && data.applicationsTarget >= 1
+        ? Math.round(data.applicationsTarget)
+        : fallback.applicationsTarget,
+    phases:
+      Array.isArray(data.phases) && data.phases.length > 0
+        ? data.phases
+        : fallback.phases,
+    taskSets: {
+      minimum:
+        Array.isArray(data.taskSets?.minimum) && data.taskSets.minimum.length > 0
+          ? data.taskSets.minimum
+          : fallback.taskSets.minimum,
+      normal:
+        Array.isArray(data.taskSets?.normal) && data.taskSets.normal.length > 0
+          ? data.taskSets.normal
+          : fallback.taskSets.normal,
+      high:
+        Array.isArray(data.taskSets?.high) && data.taskSets.high.length > 0
+          ? data.taskSets.high
+          : fallback.taskSets.high,
+    },
+    weeklyTargets:
+      Array.isArray(data.weeklyTargets) && data.weeklyTargets.length > 0
+        ? data.weeklyTargets
+        : fallback.weeklyTargets,
+  };
+}
 
 export function todayISO(): string {
   return new Date().toISOString().slice(0, 10);
@@ -102,6 +166,7 @@ export function todayISO(): string {
 export function createDefaultState(): TrackerState {
   return {
     start: todayISO(),
+    planConfig: createDefaultPlanConfig(),
     days: {},
     pipeline: {
       applications: 0,
@@ -142,6 +207,7 @@ export function normalizeTrackerState(raw: unknown): TrackerState {
   const data = raw as Partial<TrackerState>;
   return {
     start: typeof data.start === 'string' && data.start ? data.start : fallback.start,
+    planConfig: normalizePlanConfig(data.planConfig),
     days: data.days && typeof data.days === 'object' ? data.days : {},
     pipeline: {
       ...fallback.pipeline,
@@ -164,18 +230,23 @@ export function getDayEntry(state: TrackerState, dateIso: string): DayEntry {
   return state.days[dateIso] ?? { energy: 'normal', checks: [], note: '' };
 }
 
-export function getPhaseForDay(dayNumber: number): string {
-  if (dayNumber <= 14) return 'Fundamentals';
-  if (dayNumber <= 28) return 'Full Stack';
-  if (dayNumber <= 42) return 'Engineering Interviews';
-  return 'Interview Execution';
+export function getPhaseForDay(
+  dayNumber: number,
+  phases: RoadmapPhase[] = ROADMAP_PHASES
+): string {
+  const match = phases.find(
+    (p) => dayNumber >= p.startDay && dayNumber <= p.endDay
+  );
+  if (match) return match.title;
+  return phases[phases.length - 1]?.title ?? 'Execution';
 }
 
 export function calculateDashboardMetrics(state: TrackerState) {
   const today = todayISO();
+  const { totalDays, dsaTarget, applicationsTarget, phases } = state.planConfig;
   const elapsed = diffDays(state.start, today);
-  const currentDay = Math.max(1, Math.min(60, elapsed + 1));
-  const possibleDays = Math.max(1, Math.min(60, elapsed + 1));
+  const currentDay = Math.max(1, Math.min(totalDays, elapsed + 1));
+  const possibleDays = Math.max(1, Math.min(totalDays, elapsed + 1));
 
   const completedDays = Object.entries(state.days).filter(
     ([date, entry]) =>
@@ -184,14 +255,20 @@ export function calculateDashboardMetrics(state: TrackerState) {
 
   const consistencyPct = Math.round((completedDays / possibleDays) * 100);
   const dsaTotal = state.pipeline.dsaTotal ?? 0;
-  const dsaPct = Math.min(100, Math.round((dsaTotal / 64) * 100));
+  const dsaPct = Math.min(100, Math.round((dsaTotal / dsaTarget) * 100));
   const applications = state.pipeline.applications ?? 0;
-  const appsPct = Math.min(100, Math.round((applications / 60) * 100));
+  const appsPct = Math.min(
+    100,
+    Math.round((applications / applicationsTarget) * 100)
+  );
 
   return {
     today,
+    totalDays,
+    dsaTarget,
+    applicationsTarget,
     currentDay,
-    phase: getPhaseForDay(currentDay),
+    phase: getPhaseForDay(currentDay, phases),
     completedDays,
     possibleDays,
     consistencyPct,
@@ -199,11 +276,15 @@ export function calculateDashboardMetrics(state: TrackerState) {
     dsaPct,
     applications,
     appsPct,
-    planPct: Math.round((currentDay / 60) * 100),
+    planPct: Math.round((currentDay / totalDays) * 100),
   };
 }
 
-export function getCurrentWeekDates(startIso: string, currentDay: number): {
+export function getCurrentWeekDates(
+  startIso: string,
+  currentDay: number,
+  totalDays = 60
+): {
   dayNumber: number;
   iso: string;
   weekday: string;
@@ -212,7 +293,7 @@ export function getCurrentWeekDates(startIso: string, currentDay: number): {
   const weekOffset = Math.floor((currentDay - 1) / 7) * 7;
   const result = [];
 
-  for (let i = weekOffset; i < Math.min(weekOffset + 7, 60); i++) {
+  for (let i = weekOffset; i < Math.min(weekOffset + 7, totalDays); i++) {
     const dt = new Date(`${startIso}T12:00:00`);
     dt.setDate(dt.getDate() + i);
     result.push({
