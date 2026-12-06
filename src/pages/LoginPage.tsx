@@ -120,7 +120,7 @@ export function LoginPage() {
           </p>
         </header>
 
-        <main className="rounded-2xl bg-white p-6 shadow-xl shadow-slate-900/5 ring-1 ring-slate-900/5 sm:p-7">
+        <main className="rounded-2xl bg-card p-6 shadow-xl shadow-slate-900/5 ring-1 ring-slate-900/5 sm:p-7">
           <div
             className="mb-6 grid grid-cols-2 gap-1.5 rounded-xl bg-surface p-1"
             role="tablist"
@@ -134,7 +134,7 @@ export function LoginPage() {
               disabled={submitting}
               className={`rounded-lg py-2 text-sm font-semibold transition ${
                 mode === 'signin'
-                  ? 'bg-white text-ink shadow-xs ring-1 ring-slate-900/5'
+                  ? 'bg-card text-ink shadow-xs ring-1 ring-slate-900/5'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -148,7 +148,7 @@ export function LoginPage() {
               disabled={submitting}
               className={`rounded-lg py-2 text-sm font-semibold transition ${
                 mode === 'signup'
-                  ? 'bg-white text-ink shadow-xs ring-1 ring-slate-900/5'
+                  ? 'bg-card text-ink shadow-xs ring-1 ring-slate-900/5'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -173,7 +173,7 @@ export function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={submitting}
                 required
-                className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-400 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none disabled:bg-slate-50"
+                className="w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-400 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none disabled:bg-slate-50"
               />
             </div>
 
@@ -204,7 +204,7 @@ export function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={submitting}
                 required
-                className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-400 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none disabled:bg-slate-50"
+                className="w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-400 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none disabled:bg-slate-50"
               />
             </div>
 

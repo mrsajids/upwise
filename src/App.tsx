@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { useTheme } from './hooks/useTheme';
 import { CalendarPage } from './pages/CalendarPage';
 import { CustomizePlanPage } from './pages/CustomizePlanPage';
 import { DailyTrackerPage } from './pages/DailyTrackerPage';
@@ -11,6 +12,8 @@ import { RoadmapPage } from './pages/RoadmapPage';
 import { WeeklyReviewPage } from './pages/WeeklyReviewPage';
 
 function App() {
+  useTheme();
+
   return (
     <BrowserRouter>
       <Routes>

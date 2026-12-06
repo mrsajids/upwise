@@ -41,7 +41,7 @@ export function RoadmapPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-line">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-card p-5 shadow-xs ring-1 ring-line">
         <div>
           <h2 className="text-lg font-bold text-ink">
             {totalDays}-Day Roadmap
@@ -56,7 +56,7 @@ export function RoadmapPage() {
           <button
             type="button"
             onClick={handleExportJson}
-            className="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-surface"
+            className="rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-surface"
           >
             Export JSON backup
           </button>
@@ -94,7 +94,7 @@ export function RoadmapPage() {
                   ? 'border-brand-500/40 bg-brand-50/40'
                   : isCompleted
                     ? 'border-emerald-200 bg-emerald-50/30'
-                    : 'border-line bg-white'
+                    : 'border-line bg-card'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -133,7 +133,7 @@ export function RoadmapPage() {
                   <span>Phase progress</span>
                   <span>{phasePct}%</span>
                 </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-white ring-1 ring-line">
+                <div className="h-1.5 overflow-hidden rounded-full bg-card ring-1 ring-line">
                   <div
                     className={`h-full rounded-full transition-all ${
                       isCompleted ? 'bg-emerald-500' : 'bg-brand-500'
@@ -148,7 +148,7 @@ export function RoadmapPage() {
       </section>
 
       {/* Consistency Rules & Track Note */}
-      <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+      <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
         <h3 className="text-base font-bold text-ink">
           Consistency & strategy guidelines
         </h3>

@@ -127,7 +127,7 @@ export function DashboardPage() {
 
       {/* 4 KPI Metric Cards */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-line">
+        <div className="rounded-2xl bg-card p-5 shadow-xs ring-1 ring-line">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted">Plan progress</span>
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -151,7 +151,7 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-line">
+        <div className="rounded-2xl bg-card p-5 shadow-xs ring-1 ring-line">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted">Study consistency</span>
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
@@ -174,7 +174,7 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-line">
+        <div className="rounded-2xl bg-card p-5 shadow-xs ring-1 ring-line">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted">DSA solved</span>
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
@@ -200,7 +200,7 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-line">
+        <div className="rounded-2xl bg-card p-5 shadow-xs ring-1 ring-line">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted">Applications</span>
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
@@ -229,7 +229,7 @@ export function DashboardPage() {
         {/* Left Column */}
         <div className="space-y-6 lg:col-span-7">
           {/* Today's Execution */}
-          <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+          <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="text-base font-bold text-ink">
@@ -256,7 +256,7 @@ export function DashboardPage() {
                     onClick={() => setEnergyMode(metrics.today, option.value)}
                     className={`rounded-lg px-2 py-2 text-center transition ${
                       selected
-                        ? 'bg-white text-brand-600 shadow-xs ring-1 ring-brand-500/20'
+                        ? 'bg-card text-brand-600 shadow-xs ring-1 ring-brand-500/20'
                         : 'text-muted hover:text-ink'
                     }`}
                   >
@@ -293,7 +293,7 @@ export function DashboardPage() {
                     className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${
                       checked
                         ? 'border-emerald-200 bg-emerald-50/60'
-                        : 'border-line bg-white hover:bg-surface/60'
+                        : 'border-line bg-card hover:bg-surface/60'
                     }`}
                   >
                     <input
@@ -330,7 +330,7 @@ export function DashboardPage() {
           </section>
 
           {/* 60-Day Roadmap Phases */}
-          <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+          <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-bold text-ink">
@@ -363,7 +363,7 @@ export function DashboardPage() {
                         ? 'border-brand-500/30 bg-brand-50/70'
                         : isCompleted
                           ? 'border-emerald-200 bg-emerald-50/40'
-                          : 'border-line bg-white'
+                          : 'border-line bg-card'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -392,7 +392,7 @@ export function DashboardPage() {
         {/* Right Column */}
         <div className="space-y-6 lg:col-span-5">
           {/* This Week Strip */}
-          <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+          <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-bold text-ink">This week</h3>
@@ -441,7 +441,7 @@ export function DashboardPage() {
           </section>
 
           {/* Job Pipeline Snapshot */}
-          <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+          <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-bold text-ink">
@@ -484,7 +484,7 @@ export function DashboardPage() {
           </section>
 
           {/* Weekly Targets */}
-          <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+          <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
             <h3 className="text-base font-bold text-ink">Weekly targets</h3>
             <p className="mt-0.5 text-xs text-muted">
               Use these as direction, not pressure.

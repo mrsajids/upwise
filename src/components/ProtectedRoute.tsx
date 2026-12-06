@@ -13,7 +13,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-surface px-4">
         <div
-          className="flex items-center gap-3 rounded-2xl bg-white px-5 py-3.5 text-sm font-medium text-muted shadow-sm ring-1 ring-line"
+          className="flex items-center gap-3 rounded-2xl bg-card px-5 py-3.5 text-sm font-medium text-muted shadow-sm ring-1 ring-line"
           role="status"
           aria-live="polite"
         >

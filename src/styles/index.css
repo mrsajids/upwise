@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-brand-50: #eef1ff;
   --color-brand-100: #dfe5ff;
@@ -7,9 +9,21 @@
   --color-brand-600: #3a51d6;
   --color-brand-700: #2f42b8;
   --color-surface: #f5f7fb;
+  --color-card: #ffffff;
   --color-ink: #172033;
   --color-muted: #687386;
   --color-line: #e5e9f1;
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-surface: #0b1120;
+  --color-card: #131c31;
+  --color-ink: #f1f5f9;
+  --color-muted: #94a3b8;
+  --color-line: #243047;
+  --color-brand-50: rgba(70, 94, 232, 0.2);
+  --color-brand-100: rgba(70, 94, 232, 0.32);
 }
 
 @layer base {

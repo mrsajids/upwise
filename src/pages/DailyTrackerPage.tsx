@@ -96,7 +96,7 @@ export function DailyTrackerPage() {
   return (
     <div className="space-y-6">
       {/* Date Navigation Card */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-line">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-card p-5 shadow-xs ring-1 ring-line">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-600">
@@ -117,7 +117,7 @@ export function DailyTrackerPage() {
           <button
             type="button"
             onClick={() => selectDate(shiftDate(selectedDate, -1))}
-            className="rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:bg-surface"
+            className="rounded-xl border border-line bg-card px-3 py-2 text-xs font-semibold text-ink transition hover:bg-surface"
           >
             ← Prev
           </button>
@@ -131,7 +131,7 @@ export function DailyTrackerPage() {
           <button
             type="button"
             onClick={() => selectDate(shiftDate(selectedDate, 1))}
-            className="rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:bg-surface"
+            className="rounded-xl border border-line bg-card px-3 py-2 text-xs font-semibold text-ink transition hover:bg-surface"
           >
             Next →
           </button>
@@ -140,7 +140,7 @@ export function DailyTrackerPage() {
             aria-label="Select date"
             value={selectedDate}
             onChange={(e) => selectDate(e.target.value)}
-            className="rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink focus:border-brand-500 focus:outline-none"
+            className="rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink focus:border-brand-500 focus:outline-none"
           />
         </div>
       </section>
@@ -155,7 +155,7 @@ export function DailyTrackerPage() {
       )}
 
       {/* Energy Mode & Tasks */}
-      <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+      <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-base font-bold text-ink">
@@ -181,7 +181,7 @@ export function DailyTrackerPage() {
                 onClick={() => setEnergyMode(selectedDate, option.value)}
                 className={`rounded-lg px-2 py-2.5 text-center transition ${
                   selected
-                    ? 'bg-white text-brand-600 shadow-xs ring-1 ring-brand-500/20'
+                    ? 'bg-card text-brand-600 shadow-xs ring-1 ring-brand-500/20'
                     : 'text-muted hover:text-ink'
                 }`}
               >
@@ -210,7 +210,7 @@ export function DailyTrackerPage() {
                 className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
                   checked
                     ? 'border-emerald-200 bg-emerald-50/60'
-                    : 'border-line bg-white hover:bg-surface/60'
+                    : 'border-line bg-card hover:bg-surface/60'
                 }`}
               >
                 <input
@@ -239,7 +239,7 @@ export function DailyTrackerPage() {
             type="button"
             onClick={handleClearChecks}
             disabled={completedCount === 0}
-            className="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-muted transition hover:bg-surface hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-muted transition hover:bg-surface hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
           >
             Clear checks
           </button>
@@ -247,7 +247,7 @@ export function DailyTrackerPage() {
       </section>
 
       {/* Learning Note / Blocker */}
-      <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+      <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
         <label
           htmlFor="dailyReflection"
           className="block text-base font-bold text-ink"
@@ -268,7 +268,7 @@ export function DailyTrackerPage() {
             }))
           }
           placeholder="What did you practice or build today? Any blockers?"
-          className="mt-3 w-full rounded-xl border border-line bg-white p-3.5 text-sm text-ink placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
+          className="mt-3 w-full rounded-xl border border-line bg-card p-3.5 text-sm text-ink placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none"
         />
         <div className="mt-3 flex justify-end">
           <button

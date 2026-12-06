@@ -131,7 +131,7 @@ export function PipelinePage() {
           ].map((stat) => (
             <div
               key={stat.label}
-              className="flex flex-col justify-between rounded-2xl bg-white p-4 shadow-xs ring-1 ring-line"
+              className="flex flex-col justify-between rounded-2xl bg-card p-4 shadow-xs ring-1 ring-line"
             >
               <span className="text-xs font-semibold text-muted">
                 {stat.label}
@@ -145,7 +145,7 @@ export function PipelinePage() {
 
         <form
           onSubmit={handleSaveTotals}
-          className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-line lg:col-span-5"
+          className="rounded-2xl bg-card p-5 shadow-xs ring-1 ring-line lg:col-span-5"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-ink">
@@ -213,7 +213,7 @@ export function PipelinePage() {
       />
 
       {/* Add Application Form */}
-      <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+      <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
         <h3 className="text-base font-bold text-ink">Add job application</h3>
         <p className="mt-0.5 text-xs text-muted">
           Track each company and update its stage as you progress.
@@ -268,7 +268,7 @@ export function PipelinePage() {
               id="appStatus"
               value={status}
               onChange={(e) => setStatus(e.target.value as ApplicationStatus)}
-              className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
+              className="w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
             >
               {STATUS_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -347,7 +347,7 @@ export function PipelinePage() {
       </section>
 
       {/* Applications List */}
-      <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+      <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             <button

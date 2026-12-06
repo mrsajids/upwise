@@ -78,7 +78,7 @@ export function QuickApplicationsSection({
   }
 
   return (
-    <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+    <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-base font-bold text-ink">
@@ -109,7 +109,7 @@ export function QuickApplicationsSection({
             id="quickRole"
             value={rolePreset}
             onChange={(e) => setRolePreset(e.target.value)}
-            className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
+            className="w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
           >
             {ROLE_PRESETS.map((r) => (
               <option key={r} value={r}>
@@ -139,7 +139,7 @@ export function QuickApplicationsSection({
             id="quickPlatform"
             value={platformPreset}
             onChange={(e) => setPlatformPreset(e.target.value)}
-            className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
+            className="w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
           >
             {PLATFORM_PRESETS.map((p) => (
               <option key={p} value={p}>

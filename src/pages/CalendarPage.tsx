@@ -55,7 +55,7 @@ export function CalendarPage() {
   return (
     <div className="space-y-6">
       {/* Summary Header */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-line">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-card p-5 shadow-xs ring-1 ring-line">
         <div>
           <h2 className="text-lg font-bold text-ink">
             {totalDays}-Day Execution Calendar
@@ -82,7 +82,7 @@ export function CalendarPage() {
           {weeks.map((weekDays, weekIdx) => (
             <div
               key={weekIdx}
-              className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-line"
+              className="rounded-2xl bg-card p-4 shadow-xs ring-1 ring-line"
             >
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-xs font-bold tracking-wide text-muted uppercase">
@@ -140,7 +140,7 @@ export function CalendarPage() {
 
         {/* Selected Day Inspector */}
         <aside className="lg:col-span-4">
-          <div className="sticky top-20 rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+          <div className="sticky top-20 rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
             <div className="flex items-center justify-between gap-2">
               <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-600">
                 {selectedDayObj

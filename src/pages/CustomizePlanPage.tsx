@@ -155,7 +155,7 @@ export function CustomizePlanPage() {
   return (
     <div className="space-y-6">
       {/* Header Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-line">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-card p-5 shadow-xs ring-1 ring-line">
         <div>
           <h2 className="text-lg font-bold text-ink">Customize your plan</h2>
           <p className="mt-0.5 text-xs text-muted">
@@ -167,7 +167,7 @@ export function CustomizePlanPage() {
           <button
             type="button"
             onClick={handleReset}
-            className="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-surface"
+            className="rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-surface"
           >
             Reset to default
           </button>
@@ -192,7 +192,7 @@ export function CustomizePlanPage() {
       )}
 
       {/* General & Targets */}
-      <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+      <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
         <h3 className="text-base font-bold text-ink">Plan duration & goals</h3>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
@@ -265,7 +265,7 @@ export function CustomizePlanPage() {
       </section>
 
       {/* Roadmap Phases */}
-      <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+      <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-ink">Roadmap phases</h3>
@@ -296,7 +296,7 @@ export function CustomizePlanPage() {
                   type="text"
                   value={phase.title}
                   onChange={(e) => updatePhase(idx, { title: e.target.value })}
-                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -312,7 +312,7 @@ export function CustomizePlanPage() {
                       startDay: Math.max(1, Number(e.target.value) || 1),
                     })
                   }
-                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -328,7 +328,7 @@ export function CustomizePlanPage() {
                       endDay: Math.max(1, Number(e.target.value) || 1),
                     })
                   }
-                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-3">
@@ -339,7 +339,7 @@ export function CustomizePlanPage() {
                   type="text"
                   value={phase.topics}
                   onChange={(e) => updatePhase(idx, { topics: e.target.value })}
-                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
                 />
               </div>
               <div className="flex items-end sm:col-span-1">
@@ -347,7 +347,7 @@ export function CustomizePlanPage() {
                   type="button"
                   onClick={() => removePhase(idx)}
                   disabled={draft.phases.length <= 1}
-                  className="w-full rounded-lg border border-line bg-white px-2 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
+                  className="w-full rounded-lg border border-line bg-card px-2 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
                 >
                   Remove
                 </button>
@@ -358,7 +358,7 @@ export function CustomizePlanPage() {
       </section>
 
       {/* Daily Tasks by Energy Mode */}
-      <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+      <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-ink">
@@ -386,7 +386,7 @@ export function CustomizePlanPage() {
               onClick={() => setActiveEnergy(m.value)}
               className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
                 activeEnergy === m.value
-                  ? 'bg-white text-brand-600 shadow-xs ring-1 ring-brand-500/20'
+                  ? 'bg-card text-brand-600 shadow-xs ring-1 ring-brand-500/20'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -411,7 +411,7 @@ export function CustomizePlanPage() {
                   onChange={(e) =>
                     updateTask(activeEnergy, idx, { title: e.target.value })
                   }
-                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-7">
@@ -424,7 +424,7 @@ export function CustomizePlanPage() {
                   onChange={(e) =>
                     updateTask(activeEnergy, idx, { detail: e.target.value })
                   }
-                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
                 />
               </div>
               <div className="flex items-end sm:col-span-1">
@@ -432,7 +432,7 @@ export function CustomizePlanPage() {
                   type="button"
                   onClick={() => removeTask(activeEnergy, idx)}
                   disabled={draft.taskSets[activeEnergy].length <= 1}
-                  className="w-full rounded-lg border border-line bg-white px-2 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
+                  className="w-full rounded-lg border border-line bg-card px-2 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
                 >
                   Remove
                 </button>
@@ -443,7 +443,7 @@ export function CustomizePlanPage() {
       </section>
 
       {/* Weekly Targets */}
-      <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+      <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-ink">Weekly targets</h3>
@@ -474,7 +474,7 @@ export function CustomizePlanPage() {
                     updateWeeklyTarget(idx, { label: e.target.value })
                   }
                   placeholder="Metric name"
-                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-4">
@@ -485,7 +485,7 @@ export function CustomizePlanPage() {
                     updateWeeklyTarget(idx, { target: e.target.value })
                   }
                   placeholder="Target (e.g. 5–6)"
-                  className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-1">
@@ -493,7 +493,7 @@ export function CustomizePlanPage() {
                   type="button"
                   onClick={() => removeWeeklyTarget(idx)}
                   disabled={draft.weeklyTargets.length <= 1}
-                  className="w-full rounded-lg border border-line bg-white px-2 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
+                  className="w-full rounded-lg border border-line bg-card px-2 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
                 >
                   Remove
                 </button>

@@ -57,7 +57,7 @@ export function WeeklyReviewPage() {
   return (
     <div className="space-y-6">
       {/* Week Selector */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-line">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-card p-5 shadow-xs ring-1 ring-line">
         <div>
           <h2 className="text-lg font-bold text-ink">Weekly Review</h2>
           <p className="mt-0.5 text-xs text-muted">
@@ -105,7 +105,7 @@ export function WeeklyReviewPage() {
         {/* Form */}
         <form
           onSubmit={handleSave}
-          className="space-y-5 rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line lg:col-span-8"
+          className="space-y-5 rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line lg:col-span-8"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-ink">
@@ -232,7 +232,7 @@ export function WeeklyReviewPage() {
 
         {/* Weekly Targets Sidebar */}
         <aside className="space-y-6 lg:col-span-4">
-          <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">
+          <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
             <h3 className="text-base font-bold text-ink">Weekly targets</h3>
             <p className="mt-0.5 text-xs text-muted">
               Direction benchmarks from your plan.
