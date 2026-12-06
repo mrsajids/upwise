@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { SectionPlaceholderPage } from './pages/SectionPlaceholderPage';
 
@@ -16,15 +17,7 @@ function App() {
             </ProtectedRoute>
           }
         >
-          <Route
-            path="/"
-            element={
-              <SectionPlaceholderPage
-                title="Dashboard"
-                description="Overview of your 60-day progress, consistency, DSA count, and applications."
-              />
-            }
-          />
+          <Route path="/" element={<DashboardPage />} />
           <Route
             path="/daily"
             element={
