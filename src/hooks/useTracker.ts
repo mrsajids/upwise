@@ -5,6 +5,7 @@ import type {
   EnergyMode,
   JobApplication,
   PlanConfig,
+  QuickApplicationLog,
   SyncStatus,
   TrackerState,
   WeekReview,
@@ -196,7 +197,8 @@ export function useTracker() {
           pipeline: computePipelineFromApplications(
             prev.applicationsList,
             safeDsa,
-            safeMock
+            safeMock,
+            prev.quickApplicationsList
           ),
         };
         trackerService.saveLocal(next);
@@ -228,7 +230,8 @@ export function useTracker() {
             pipeline: computePipelineFromApplications(
               applicationsList,
               prev.pipeline.dsaTotal,
-              prev.pipeline.mockTotal
+              prev.pipeline.mockTotal,
+              prev.quickApplicationsList
             ),
           };
           trackerService.saveLocal(next);
@@ -258,7 +261,8 @@ export function useTracker() {
           pipeline: computePipelineFromApplications(
             applicationsList,
             prev.pipeline.dsaTotal,
-            prev.pipeline.mockTotal
+            prev.pipeline.mockTotal,
+            prev.quickApplicationsList
           ),
         };
         trackerService.saveLocal(next);
@@ -285,7 +289,8 @@ export function useTracker() {
           pipeline: computePipelineFromApplications(
             applicationsList,
             prev.pipeline.dsaTotal,
-            prev.pipeline.mockTotal
+            prev.pipeline.mockTotal,
+            prev.quickApplicationsList
           ),
         };
         trackerService.saveLocal(next);
@@ -294,6 +299,101 @@ export function useTracker() {
       if (user) {
         void runCloudWrite(() =>
           trackerService.deleteJobApplication(user.id, id)
+        );
+      }
+    },
+    [user, runCloudWrite]
+  );
+
+  const addQuickApplicationLog = useCallback(
+    async (input: Omit<QuickApplicationLog, 'id'>) => {
+      if (!user) return;
+      setSyncStatus('saving');
+      try {
+        const created = await trackerService.addQuickApplicationLog(
+          user.id,
+          input
+        );
+        setState((prev) => {
+          const quickApplicationsList = [created, ...prev.quickApplicationsList];
+          const next: TrackerState = {
+            ...prev,
+            quickApplicationsList,
+            pipeline: computePipelineFromApplications(
+              prev.applicationsList,
+              prev.pipeline.dsaTotal,
+              prev.pipeline.mockTotal,
+              quickApplicationsList
+            ),
+          };
+          trackerService.saveLocal(next);
+          return next;
+        });
+        setSyncStatus('synced');
+        setSyncError(null);
+      } catch (err: unknown) {
+        setSyncStatus('error');
+        setSyncError(
+          err instanceof Error
+            ? err.message
+            : 'Could not log quick applications.'
+        );
+      }
+    },
+    [user]
+  );
+
+  const updateQuickApplicationCount = useCallback(
+    (id: string, count: number) => {
+      const safeCount = Math.max(1, Math.round(count));
+      setState((prev) => {
+        const quickApplicationsList = prev.quickApplicationsList.map((item) =>
+          item.id === id ? { ...item, count: safeCount } : item
+        );
+        const next: TrackerState = {
+          ...prev,
+          quickApplicationsList,
+          pipeline: computePipelineFromApplications(
+            prev.applicationsList,
+            prev.pipeline.dsaTotal,
+            prev.pipeline.mockTotal,
+            quickApplicationsList
+          ),
+        };
+        trackerService.saveLocal(next);
+        return next;
+      });
+      if (user) {
+        void runCloudWrite(() =>
+          trackerService.updateQuickApplicationCount(user.id, id, safeCount)
+        );
+      }
+    },
+    [user, runCloudWrite]
+  );
+
+  const deleteQuickApplicationLog = useCallback(
+    (id: string) => {
+      setState((prev) => {
+        const quickApplicationsList = prev.quickApplicationsList.filter(
+          (item) => item.id !== id
+        );
+        const next: TrackerState = {
+          ...prev,
+          quickApplicationsList,
+          pipeline: computePipelineFromApplications(
+            prev.applicationsList,
+            prev.pipeline.dsaTotal,
+            prev.pipeline.mockTotal,
+            quickApplicationsList
+          ),
+        };
+        trackerService.saveLocal(next);
+        return next;
+      });
+      if (user) {
+        void runCloudWrite(() =>
+          trackerService.deleteQuickApplicationLog(user.id, id)
         );
       }
     },
@@ -338,6 +438,9 @@ export function useTracker() {
     addJobApplication,
     updateJobApplication,
     deleteJobApplication,
+    addQuickApplicationLog,
+    updateQuickApplicationCount,
+    deleteQuickApplicationLog,
     saveWeeklyReview,
   };
 }

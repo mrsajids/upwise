@@ -4,6 +4,7 @@ import type {
   EnergyMode,
   JobApplication,
   PlanConfig,
+  QuickApplicationLog,
   TrackerState,
   WeekReview,
 } from '../types/tracker';
@@ -52,6 +53,15 @@ interface JobApplicationRow {
   notes: string;
 }
 
+interface QuickApplicationRow {
+  id: string;
+  applied_date: string;
+  role: string;
+  platform: string;
+  count: number;
+  notes: string;
+}
+
 export const trackerService = {
   loadLocal(): TrackerState {
     try {
@@ -71,34 +81,44 @@ export const trackerService = {
   },
 
   async loadFromCloud(userId: string): Promise<TrackerState> {
-    const [profileRes, daysRes, weeksRes, appsRes] = await Promise.all([
-      supabase
-        .from('tracker_profiles')
-        .select('user_id, plan_start_date, dsa_total, mock_total, plan_config')
-        .eq('user_id', userId)
-        .maybeSingle<ProfileRow>(),
-      supabase
-        .from('daily_logs')
-        .select('log_date, energy_mode, completed_tasks, note')
-        .eq('user_id', userId)
-        .returns<DailyLogRow[]>(),
-      supabase
-        .from('weekly_reviews')
-        .select('week_number, dsa_count, apps_count, mocks_count, sprint_count, notes')
-        .eq('user_id', userId)
-        .returns<WeeklyReviewRow[]>(),
-      supabase
-        .from('job_applications')
-        .select('id, company, role, status, applied_date, job_url, notes')
-        .eq('user_id', userId)
-        .order('applied_date', { ascending: false })
-        .returns<JobApplicationRow[]>(),
-    ]);
+    const [profileRes, daysRes, weeksRes, appsRes, quickRes] =
+      await Promise.all([
+        supabase
+          .from('tracker_profiles')
+          .select('user_id, plan_start_date, dsa_total, mock_total, plan_config')
+          .eq('user_id', userId)
+          .maybeSingle<ProfileRow>(),
+        supabase
+          .from('daily_logs')
+          .select('log_date, energy_mode, completed_tasks, note')
+          .eq('user_id', userId)
+          .returns<DailyLogRow[]>(),
+        supabase
+          .from('weekly_reviews')
+          .select(
+            'week_number, dsa_count, apps_count, mocks_count, sprint_count, notes'
+          )
+          .eq('user_id', userId)
+          .returns<WeeklyReviewRow[]>(),
+        supabase
+          .from('job_applications')
+          .select('id, company, role, status, applied_date, job_url, notes')
+          .eq('user_id', userId)
+          .order('applied_date', { ascending: false })
+          .returns<JobApplicationRow[]>(),
+        supabase
+          .from('quick_application_logs')
+          .select('id, applied_date, role, platform, count, notes')
+          .eq('user_id', userId)
+          .order('applied_date', { ascending: false })
+          .returns<QuickApplicationRow[]>(),
+      ]);
 
     if (profileRes.error) throw profileRes.error;
     if (daysRes.error) throw daysRes.error;
     if (weeksRes.error) throw weeksRes.error;
     if (appsRes.error) throw appsRes.error;
+    if (quickRes.error) throw quickRes.error;
 
     let profile = profileRes.data;
     if (!profile) {
@@ -148,16 +168,29 @@ export const trackerService = {
       })
     );
 
+    const quickApplicationsList: QuickApplicationLog[] = (
+      quickRes.data ?? []
+    ).map((row) => ({
+      id: row.id,
+      appliedDate: row.applied_date,
+      role: row.role,
+      platform: row.platform,
+      count: row.count,
+      notes: row.notes ?? '',
+    }));
+
     const state: TrackerState = {
       start: profile.plan_start_date,
       planConfig: normalizePlanConfig(profile.plan_config),
       days,
       weeks,
       applicationsList,
+      quickApplicationsList,
       pipeline: computePipelineFromApplications(
         applicationsList,
         profile.dsa_total,
-        profile.mock_total
+        profile.mock_total,
+        quickApplicationsList
       ),
     };
 
@@ -285,6 +318,59 @@ export const trackerService = {
   async deleteJobApplication(userId: string, id: string): Promise<void> {
     const { error } = await supabase
       .from('job_applications')
+      .delete()
+      .eq('id', id)
+      .eq('user_id', userId);
+
+    if (error) throw error;
+  },
+
+  async addQuickApplicationLog(
+    userId: string,
+    input: Omit<QuickApplicationLog, 'id'>
+  ): Promise<QuickApplicationLog> {
+    const { data, error } = await supabase
+      .from('quick_application_logs')
+      .insert({
+        user_id: userId,
+        applied_date: input.appliedDate,
+        role: input.role,
+        platform: input.platform,
+        count: input.count,
+        notes: input.notes,
+      })
+      .select('id, applied_date, role, platform, count, notes')
+      .single<QuickApplicationRow>();
+
+    if (error) throw error;
+
+    return {
+      id: data.id,
+      appliedDate: data.applied_date,
+      role: data.role,
+      platform: data.platform,
+      count: data.count,
+      notes: data.notes ?? '',
+    };
+  },
+
+  async updateQuickApplicationCount(
+    userId: string,
+    id: string,
+    count: number
+  ): Promise<void> {
+    const { error } = await supabase
+      .from('quick_application_logs')
+      .update({ count })
+      .eq('id', id)
+      .eq('user_id', userId);
+
+    if (error) throw error;
+  },
+
+  async deleteQuickApplicationLog(userId: string, id: string): Promise<void> {
+    const { error } = await supabase
+      .from('quick_application_logs')
       .delete()
       .eq('id', id)
       .eq('user_id', userId);

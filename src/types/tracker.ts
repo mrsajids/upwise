@@ -33,6 +33,15 @@ export interface JobApplication {
   notes: string;
 }
 
+export interface QuickApplicationLog {
+  id: string;
+  appliedDate: string;
+  role: string;
+  platform: string;
+  count: number;
+  notes: string;
+}
+
 export interface WeekReview {
   dsa: number;
   apps: number;
@@ -74,6 +83,7 @@ export interface TrackerState {
   days: Record<string, DayEntry>;
   pipeline: PipelineData;
   applicationsList: JobApplication[];
+  quickApplicationsList: QuickApplicationLog[];
   weeks: Record<string, WeekReview>;
 }
 

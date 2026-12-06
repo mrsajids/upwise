@@ -92,11 +92,30 @@ create trigger trg_job_applications_updated_at
 before update on public.job_applications
 for each row execute function public.set_updated_at();
 
+-- 5. Quick daily application batches (role + platform + count)
+create table if not exists public.quick_application_logs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  applied_date date not null default current_date,
+  role text not null,
+  platform text not null,
+  count integer not null default 1 check (count >= 1),
+  notes text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+drop trigger if exists trg_quick_application_logs_updated_at on public.quick_application_logs;
+create trigger trg_quick_application_logs_updated_at
+before update on public.quick_application_logs
+for each row execute function public.set_updated_at();
+
 -- Enable Row Level Security (RLS)
 alter table public.tracker_profiles enable row level security;
 alter table public.daily_logs enable row level security;
 alter table public.weekly_reviews enable row level security;
 alter table public.job_applications enable row level security;
+alter table public.quick_application_logs enable row level security;
 
 -- RLS Policies: users can only access their own rows
 drop policy if exists "Users manage own tracker profile" on public.tracker_profiles;
@@ -123,6 +142,13 @@ with check (auth.uid() = user_id);
 drop policy if exists "Users manage own job applications" on public.job_applications;
 create policy "Users manage own job applications"
 on public.job_applications
+for all
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+drop policy if exists "Users manage own quick application logs" on public.quick_application_logs;
+create policy "Users manage own quick application logs"
+on public.quick_application_logs
 for all
 using (auth.uid() = user_id)
 with check (auth.uid() = user_id);

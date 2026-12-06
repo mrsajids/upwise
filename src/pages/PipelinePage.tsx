@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { QuickApplicationsSection } from '../components/QuickApplicationsSection';
 import { useTracker } from '../hooks/useTracker';
 import type { ApplicationStatus } from '../types/tracker';
 import { todayISO } from '../utils/trackerMetrics';
@@ -48,6 +49,9 @@ export function PipelinePage() {
     addJobApplication,
     updateJobApplication,
     deleteJobApplication,
+    addQuickApplicationLog,
+    updateQuickApplicationCount,
+    deleteQuickApplicationLog,
   } = useTracker();
 
   const [dsaDraft, setDsaDraft] = useState<number | null>(null);
@@ -198,6 +202,15 @@ export function PipelinePage() {
           )}
         </form>
       </div>
+
+      {/* Quick Daily Applications Module */}
+      <QuickApplicationsSection
+        logs={state.quickApplicationsList}
+        saving={syncStatus === 'saving'}
+        onAdd={addQuickApplicationLog}
+        onUpdateCount={updateQuickApplicationCount}
+        onDelete={deleteQuickApplicationLog}
+      />
 
       {/* Add Application Form */}
       <section className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-line">

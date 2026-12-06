@@ -4,6 +4,7 @@ import type {
   JobApplication,
   PipelineData,
   PlanConfig,
+  QuickApplicationLog,
   RoadmapPhase,
   TaskDefinition,
   TrackerState,
@@ -177,6 +178,7 @@ export function createDefaultState(): TrackerState {
       mockTotal: 0,
     },
     applicationsList: [],
+    quickApplicationsList: [],
     weeks: {},
   };
 }
@@ -184,10 +186,15 @@ export function createDefaultState(): TrackerState {
 export function computePipelineFromApplications(
   applicationsList: JobApplication[],
   dsaTotal: number,
-  mockTotal: number
+  mockTotal: number,
+  quickApplicationsList: QuickApplicationLog[] = []
 ): PipelineData {
+  const quickTotal = quickApplicationsList.reduce(
+    (sum, item) => sum + (item.count || 0),
+    0
+  );
   return {
-    applications: applicationsList.length,
+    applications: applicationsList.length + quickTotal,
     recruiterCalls: applicationsList.filter((a) => a.status === 'recruiter_call')
       .length,
     technicalRounds: applicationsList.filter(
@@ -215,6 +222,9 @@ export function normalizeTrackerState(raw: unknown): TrackerState {
     },
     applicationsList: Array.isArray(data.applicationsList)
       ? data.applicationsList
+      : [],
+    quickApplicationsList: Array.isArray(data.quickApplicationsList)
+      ? data.quickApplicationsList
       : [],
     weeks: data.weeks && typeof data.weeks === 'object' ? data.weeks : {},
   };
