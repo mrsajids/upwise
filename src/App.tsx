@@ -1,10 +1,14 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/AppLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { CalendarPage } from './pages/CalendarPage';
 import { CustomizePlanPage } from './pages/CustomizePlanPage';
+import { DailyTrackerPage } from './pages/DailyTrackerPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
-import { SectionPlaceholderPage } from './pages/SectionPlaceholderPage';
+import { PipelinePage } from './pages/PipelinePage';
+import { RoadmapPage } from './pages/RoadmapPage';
+import { WeeklyReviewPage } from './pages/WeeklyReviewPage';
 
 function App() {
   return (
@@ -19,51 +23,11 @@ function App() {
           }
         >
           <Route path="/" element={<DashboardPage />} />
-          <Route
-            path="/daily"
-            element={
-              <SectionPlaceholderPage
-                title="Daily Execution Tracker"
-                description="Choose Minimum, Normal, or High energy mode and track today's tasks."
-              />
-            }
-          />
-          <Route
-            path="/roadmap"
-            element={
-              <SectionPlaceholderPage
-                title="60-Day Roadmap"
-                description="Track your progress across Fundamentals, Full Stack, Engineering Interviews, and Execution."
-              />
-            }
-          />
-          <Route
-            path="/weekly"
-            element={
-              <SectionPlaceholderPage
-                title="Weekly Review"
-                description="Log weekly DSA, applications, mocks, SprintIQ sessions, and reflections."
-              />
-            }
-          />
-          <Route
-            path="/pipeline"
-            element={
-              <SectionPlaceholderPage
-                title="Job Search Pipeline"
-                description="Monitor applications, recruiter calls, technical rounds, and final offers."
-              />
-            }
-          />
-          <Route
-            path="/calendar"
-            element={
-              <SectionPlaceholderPage
-                title="60-Day Calendar"
-                description="Review and update daily check-ins across your 60-day plan."
-              />
-            }
-          />
+          <Route path="/daily" element={<DailyTrackerPage />} />
+          <Route path="/roadmap" element={<RoadmapPage />} />
+          <Route path="/weekly" element={<WeeklyReviewPage />} />
+          <Route path="/pipeline" element={<PipelinePage />} />
+          <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/customize" element={<CustomizePlanPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
