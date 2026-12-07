@@ -240,6 +240,14 @@ export function getDayEntry(state: TrackerState, dateIso: string): DayEntry {
   return state.days[dateIso] ?? { energy: 'normal', checks: [], note: '' };
 }
 
+export function getActiveTasks(
+  tasks: TaskDefinition[]
+): { task: TaskDefinition; index: number }[] {
+  return tasks
+    .map((task, index) => ({ task, index }))
+    .filter(({ task }) => task.enabled !== false);
+}
+
 export function getPhaseForDay(
   dayNumber: number,
   phases: RoadmapPhase[] = ROADMAP_PHASES

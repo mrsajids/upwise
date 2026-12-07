@@ -4,6 +4,7 @@ import { useTracker } from '../hooks/useTracker';
 import type { EnergyMode } from '../types/tracker';
 import {
   diffDays,
+  getActiveTasks,
   getDayEntry,
   getPhaseForDay,
   todayISO,
@@ -40,9 +41,9 @@ export function DailyTrackerPage() {
 
   const { totalDays, phases, taskSets } = state.planConfig;
   const entry = getDayEntry(state, selectedDate);
-  const tasks = taskSets[entry.energy] ?? taskSets.normal;
-  const completedCount = entry.checks.filter(
-    (i) => i >= 0 && i < tasks.length
+  const tasks = getActiveTasks(taskSets[entry.energy] ?? taskSets.normal);
+  const completedCount = tasks.filter(({ index }) =>
+    entry.checks.includes(index)
   ).length;
   const dailyPct =
     tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
@@ -202,11 +203,11 @@ export function DailyTrackerPage() {
         </div>
 
         <div className="mt-4 space-y-2.5">
-          {tasks.map((task, idx) => {
-            const checked = entry.checks.includes(idx);
+          {tasks.map(({ task, index }) => {
+            const checked = entry.checks.includes(index);
             return (
               <label
-                key={task.title}
+                key={`${index}-${task.title}`}
                 className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
                   checked
                     ? 'border-emerald-200 bg-emerald-50/60'
@@ -216,7 +217,7 @@ export function DailyTrackerPage() {
                 <input
                   type="checkbox"
                   checked={checked}
-                  onChange={() => toggleTask(selectedDate, idx)}
+                  onChange={() => toggleTask(selectedDate, index)}
                   className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-emerald-600"
                 />
                 <div className="min-w-0 flex-1">

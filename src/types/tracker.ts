@@ -53,6 +53,7 @@ export interface WeekReview {
 export interface TaskDefinition {
   title: string;
   detail: string;
+  enabled?: boolean;
 }
 
 export interface RoadmapPhase {

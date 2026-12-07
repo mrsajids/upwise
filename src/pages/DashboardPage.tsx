@@ -3,6 +3,7 @@ import { useTracker } from '../hooks/useTracker';
 import type { EnergyMode } from '../types/tracker';
 import {
   calculateDashboardMetrics,
+  getActiveTasks,
   getCurrentWeekDates,
   getDayEntry,
 } from '../utils/trackerMetrics';
@@ -27,9 +28,11 @@ export function DashboardPage() {
   const metrics = calculateDashboardMetrics(state);
   const { phases, taskSets, weeklyTargets } = state.planConfig;
   const todayEntry = getDayEntry(state, metrics.today);
-  const todayTasks = taskSets[todayEntry.energy] ?? taskSets.normal;
-  const completedCount = todayEntry.checks.filter(
-    (i) => i >= 0 && i < todayTasks.length
+  const todayTasks = getActiveTasks(
+    taskSets[todayEntry.energy] ?? taskSets.normal
+  );
+  const completedCount = todayTasks.filter(({ index }) =>
+    todayEntry.checks.includes(index)
   ).length;
   const dailyPct =
     todayTasks.length > 0
@@ -285,11 +288,11 @@ export function DashboardPage() {
             </div>
 
             <div className="mt-4 space-y-2.5">
-              {todayTasks.map((task, idx) => {
-                const checked = todayEntry.checks.includes(idx);
+              {todayTasks.map(({ task, index }) => {
+                const checked = todayEntry.checks.includes(index);
                 return (
                   <label
-                    key={task.title}
+                    key={`${index}-${task.title}`}
                     className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${
                       checked
                         ? 'border-emerald-200 bg-emerald-50/60'
@@ -299,7 +302,7 @@ export function DashboardPage() {
                     <input
                       type="checkbox"
                       checked={checked}
-                      onChange={() => toggleTask(metrics.today, idx)}
+                      onChange={() => toggleTask(metrics.today, index)}
                       className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-emerald-600"
                     />
                     <div className="min-w-0 flex-1">

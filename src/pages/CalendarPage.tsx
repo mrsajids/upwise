@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTracker } from '../hooks/useTracker';
-import { getDayEntry, getPhaseForDay, todayISO } from '../utils/trackerMetrics';
+import {
+  getActiveTasks,
+  getDayEntry,
+  getPhaseForDay,
+  todayISO,
+} from '../utils/trackerMetrics';
 
 interface CalendarDay {
   dayNumber: number;
@@ -47,9 +52,11 @@ export function CalendarPage() {
 
   const selectedDayObj = allDays.find((d) => d.iso === selectedIso);
   const selectedEntry = getDayEntry(state, selectedIso);
-  const selectedTasks = taskSets[selectedEntry.energy] ?? taskSets.normal;
-  const selectedCompletedCount = selectedEntry.checks.filter(
-    (i) => i >= 0 && i < selectedTasks.length
+  const selectedTasks = getActiveTasks(
+    taskSets[selectedEntry.energy] ?? taskSets.normal
+  );
+  const selectedCompletedCount = selectedTasks.filter(({ index }) =>
+    selectedEntry.checks.includes(index)
   ).length;
 
   return (
@@ -169,11 +176,11 @@ export function CalendarPage() {
             </p>
 
             <ul className="mt-4 space-y-2">
-              {selectedTasks.map((task, idx) => {
-                const done = selectedEntry.checks.includes(idx);
+              {selectedTasks.map(({ task, index }) => {
+                const done = selectedEntry.checks.includes(index);
                 return (
                   <li
-                    key={task.title}
+                    key={`${index}-${task.title}`}
                     className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs ${
                       done
                         ? 'bg-emerald-50 text-emerald-800'

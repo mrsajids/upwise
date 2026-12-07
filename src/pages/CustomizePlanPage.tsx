@@ -396,49 +396,81 @@ export function CustomizePlanPage() {
         </div>
 
         <div className="mt-4 space-y-2.5">
-          {draft.taskSets[activeEnergy].map((task, idx) => (
-            <div
-              key={`${activeEnergy}-${idx}`}
-              className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-surface/40 p-3.5 sm:grid-cols-12"
-            >
-              <div className="sm:col-span-4">
-                <label className="mb-1 block text-[11px] font-semibold text-muted">
-                  Task title
-                </label>
-                <input
-                  type="text"
-                  value={task.title}
-                  onChange={(e) =>
-                    updateTask(activeEnergy, idx, { title: e.target.value })
-                  }
-                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
-                />
+          {draft.taskSets[activeEnergy].map((task, idx) => {
+            const isEnabled = task.enabled !== false;
+            return (
+              <div
+                key={`${activeEnergy}-${idx}`}
+                className={`grid grid-cols-1 gap-3 rounded-xl border border-line p-3.5 transition sm:grid-cols-12 ${
+                  isEnabled ? 'bg-surface/40' : 'bg-surface/20 opacity-65'
+                }`}
+              >
+                <div className="sm:col-span-4">
+                  <label className="mb-1 block text-[11px] font-semibold text-muted">
+                    Task title
+                  </label>
+                  <input
+                    type="text"
+                    value={task.title}
+                    onChange={(e) =>
+                      updateTask(activeEnergy, idx, { title: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-5">
+                  <label className="mb-1 block text-[11px] font-semibold text-muted">
+                    Duration & description
+                  </label>
+                  <input
+                    type="text"
+                    value={task.detail}
+                    onChange={(e) =>
+                      updateTask(activeEnergy, idx, { detail: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                  />
+                </div>
+                <div className="flex items-end justify-between gap-2 sm:col-span-3">
+                  <div className="flex items-center gap-2 py-1">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isEnabled}
+                      aria-label={
+                        isEnabled
+                          ? `Hide ${task.title} for later`
+                          : `Show ${task.title}`
+                      }
+                      onClick={() =>
+                        updateTask(activeEnergy, idx, { enabled: !isEnabled })
+                      }
+                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:ring-2 focus:ring-brand-500/30 focus:outline-none ${
+                        isEnabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow-xs transition-transform ${
+                          isEnabled ? 'translate-x-5.5' : 'translate-x-0.5'
+                        }`}
+                      />
+                    </button>
+                    <span className="text-xs font-medium text-muted">
+                      {isEnabled ? 'Active' : 'Saved'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeTask(activeEnergy, idx)}
+                    disabled={draft.taskSets[activeEnergy].length <= 1}
+                    className="rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
+                  >
+                    Remove
+                  </button>
+                </div>
               </div>
-              <div className="sm:col-span-7">
-                <label className="mb-1 block text-[11px] font-semibold text-muted">
-                  Duration & description
-                </label>
-                <input
-                  type="text"
-                  value={task.detail}
-                  onChange={(e) =>
-                    updateTask(activeEnergy, idx, { detail: e.target.value })
-                  }
-                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
-                />
-              </div>
-              <div className="flex items-end sm:col-span-1">
-                <button
-                  type="button"
-                  onClick={() => removeTask(activeEnergy, idx)}
-                  disabled={draft.taskSets[activeEnergy].length <= 1}
-                  className="w-full rounded-lg border border-line bg-card px-2 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
-                >
-                  Remove
-                </button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
