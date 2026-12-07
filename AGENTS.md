@@ -1,6 +1,6 @@
 # AGENTS.md
 
-## 1. Project Role
+## 1. Project Role 
 
 Act as a Senior Full Stack Developer.
 
