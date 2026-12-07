@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
+import { BrandLogo } from './BrandLogo';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -98,32 +99,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         }`}
       >
         <div className="mb-5 flex items-center justify-between border-b border-line px-2 pb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-white shadow-sm shadow-brand-500/25">
-              <svg
-                className="h-4.5 w-4.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={2.2}
-                stroke="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"
-                />
-              </svg>
-            </div>
-            <div>
-              <p className="text-[10px] font-bold tracking-[0.12em] text-brand-500 uppercase">
-                60-day system
-              </p>
-              <p className="text-sm font-bold tracking-tight text-ink">
-                Job Switch
-              </p>
-            </div>
-          </div>
+          <BrandLogo size="sm" />
 
           <button
             type="button"

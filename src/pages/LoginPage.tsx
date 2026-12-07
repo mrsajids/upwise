@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
+import { BrandLogo } from '../components/BrandLogo';
 import { useAuth } from '../hooks/useAuth';
 import { authService } from '../services/authService';
 import type { AuthMode } from '../types/auth';
@@ -93,29 +94,11 @@ export function LoginPage() {
 
       <div className="relative z-10 w-full max-w-md">
         <header className="mb-7 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-500 text-white shadow-lg shadow-brand-500/25">
-            <svg
-              className="h-6 w-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2}
-              stroke="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"
-              />
-            </svg>
+          <div className="mb-3 flex justify-center">
+            <BrandLogo size="lg" />
           </div>
-          <p className="text-[11px] font-bold tracking-[0.14em] text-brand-500 uppercase">
-            Your 60-day execution system
-          </p>
-          <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-ink">
-            Job Switch Tracker
-          </h1>
-          <p className="mt-2 text-sm text-muted">
+          <h1 className="sr-only">Upwise Roadmap Tracker</h1>
+          <p className="text-sm text-muted">
             Sign in with the same email on each device to sync your tracker.
           </p>
         </header>
