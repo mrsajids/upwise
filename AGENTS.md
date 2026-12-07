@@ -1,4 +1,4 @@
-# AGENTS.md
+# AGENTS.md 
 
 ## 1. Project Role
 
