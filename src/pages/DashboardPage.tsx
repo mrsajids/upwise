@@ -265,7 +265,8 @@ export function DashboardPage() {
                   >
                     <span className="block text-xs font-bold">{option.label}</span>
                     <span className="block text-[11px] opacity-80">
-                      {option.duration}
+                      {state.planConfig.energyDurations[option.value] ??
+                        option.duration}
                     </span>
                   </button>
                 );

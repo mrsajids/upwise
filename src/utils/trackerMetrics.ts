@@ -95,6 +95,12 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
   },
 ];
 
+export const DEFAULT_ENERGY_DURATIONS: Record<EnergyMode, string> = {
+  minimum: '20–30 min',
+  normal: '60–90 min',
+  high: '2+ hours',
+};
+
 export const DEFAULT_WEEKLY_TARGETS: WeeklyTargetItem[] = [
   { label: 'Study days', minimum: 4, stretch: 6, unit: 'days' },
   { label: 'DSA problems', minimum: 5, stretch: 8, unit: 'problems' },
@@ -150,6 +156,7 @@ export function createDefaultPlanConfig(): PlanConfig {
     dsaTarget: 64,
     applicationsTarget: 60,
     phases: ROADMAP_PHASES.map((p) => ({ ...p })),
+    energyDurations: { ...DEFAULT_ENERGY_DURATIONS },
     taskSets: {
       minimum: TASK_SETS.minimum.map((t) => ({ ...t })),
       normal: TASK_SETS.normal.map((t) => ({ ...t })),
@@ -181,6 +188,23 @@ export function normalizePlanConfig(raw: unknown): PlanConfig {
       Array.isArray(data.phases) && data.phases.length > 0
         ? data.phases
         : fallback.phases,
+    energyDurations: {
+      minimum:
+        typeof data.energyDurations?.minimum === 'string' &&
+        data.energyDurations.minimum.trim()
+          ? data.energyDurations.minimum
+          : fallback.energyDurations.minimum,
+      normal:
+        typeof data.energyDurations?.normal === 'string' &&
+        data.energyDurations.normal.trim()
+          ? data.energyDurations.normal
+          : fallback.energyDurations.normal,
+      high:
+        typeof data.energyDurations?.high === 'string' &&
+        data.energyDurations.high.trim()
+          ? data.energyDurations.high
+          : fallback.energyDurations.high,
+    },
     taskSets: {
       minimum:
         Array.isArray(data.taskSets?.minimum) && data.taskSets.minimum.length > 0

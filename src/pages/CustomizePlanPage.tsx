@@ -8,11 +8,22 @@ import type {
   WeeklyTargetItem,
 } from '../types/tracker';
 
-const ENERGY_MODES: { value: EnergyMode; label: string }[] = [
-  { value: 'minimum', label: 'Low · 20 min' },
-  { value: 'normal', label: 'Normal · 75–90 min' },
-  { value: 'high', label: 'High · 2 hrs' },
+const ENERGY_MODES: { value: EnergyMode; label: string; duration: string }[] = [
+  { value: 'minimum', label: 'Low', duration: '20–30 min' },
+  { value: 'normal', label: 'Normal', duration: '60–90 min' },
+  { value: 'high', label: 'High', duration: '2+ hours' },
 ];
+
+function splitTaskDetail(detail: string): { duration: string | null; description: string } {
+  const parts = detail.split('·');
+  if (parts.length > 1) {
+    return {
+      duration: parts[0].trim(),
+      description: parts.slice(1).join('·').trim(),
+    };
+  }
+  return { duration: null, description: detail };
+}
 
 function getTargetIcon(label: string): ReactNode {
   const lower = label.toLowerCase();
@@ -55,7 +66,10 @@ export function CustomizePlanPage() {
   const { state, syncStatus, updatePlanConfig, resetPlanConfig } = useTracker();
   const [draftOverride, setDraftOverride] = useState<PlanConfig | null>(null);
   const [activeEnergy, setActiveEnergy] = useState<EnergyMode>('normal');
+  const [editingGoals, setEditingGoals] = useState(false);
   const [editingPhaseId, setEditingPhaseId] = useState<string | null>(null);
+  const [editingTaskKey, setEditingTaskKey] = useState<string | null>(null);
+  const [editingTiming, setEditingTiming] = useState(false);
   const [editingTargets, setEditingTargets] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
@@ -68,7 +82,10 @@ export function CustomizePlanPage() {
   function handleSave() {
     updatePlanConfig(draft);
     setDraftOverride(null);
+    setEditingGoals(false);
     setEditingPhaseId(null);
+    setEditingTaskKey(null);
+    setEditingTiming(false);
     setEditingTargets(false);
     setSavedNotice('Custom plan saved and synced to cloud.');
   }
@@ -138,6 +155,7 @@ export function CustomizePlanPage() {
   }
 
   function addTask(mode: EnergyMode) {
+    const nextIndex = draft.taskSets[mode].length;
     setDraft((prev) => ({
       ...prev,
       taskSets: {
@@ -148,6 +166,7 @@ export function CustomizePlanPage() {
         ],
       },
     }));
+    setEditingTaskKey(`${mode}-${nextIndex}`);
   }
 
   function removeTask(mode: EnergyMode, index: number) {
@@ -236,75 +255,155 @@ export function CustomizePlanPage() {
 
       {/* General & Targets */}
       <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
-        <h3 className="text-base font-bold text-ink">Plan duration & goals</h3>
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div>
-            <label
-              htmlFor="totalDays"
-              className="mb-1.5 block text-xs font-semibold text-muted"
-            >
-              Total plan days
-            </label>
-            <input
-              id="totalDays"
-              type="number"
-              min={7}
-              max={365}
-              value={draft.totalDays}
-              onChange={(e) =>
-                setDraft((prev) => ({
-                  ...prev,
-                  totalDays: Math.max(7, Number(e.target.value) || 60),
-                }))
-              }
-              className="w-full rounded-xl border border-line px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="dsaTarget"
-              className="mb-1.5 block text-xs font-semibold text-muted"
-            >
-              DSA problems target
-            </label>
-            <input
-              id="dsaTarget"
-              type="number"
-              min={1}
-              value={draft.dsaTarget}
-              onChange={(e) =>
-                setDraft((prev) => ({
-                  ...prev,
-                  dsaTarget: Math.max(1, Number(e.target.value) || 64),
-                }))
-              }
-              className="w-full rounded-xl border border-line px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="appsTarget"
-              className="mb-1.5 block text-xs font-semibold text-muted"
-            >
-              Applications target
-            </label>
-            <input
-              id="appsTarget"
-              type="number"
-              min={1}
-              value={draft.applicationsTarget}
-              onChange={(e) =>
-                setDraft((prev) => ({
-                  ...prev,
-                  applicationsTarget: Math.max(1, Number(e.target.value) || 60),
-                }))
-              }
-              className="w-full rounded-xl border border-line px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
-            />
-          </div>
+        <div>
+          <h3 className="text-base font-bold text-ink">
+            Plan duration & goals
+          </h3>
+          <p className="mt-1 text-xs text-muted">
+            Define the overall targets for your learning journey.
+          </p>
         </div>
+
+        {editingGoals ? (
+          <>
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label
+                  htmlFor="totalDays"
+                  className="mb-1.5 block text-xs font-semibold text-muted"
+                >
+                  Total plan days
+                </label>
+                <input
+                  id="totalDays"
+                  type="number"
+                  min={7}
+                  max={365}
+                  value={draft.totalDays}
+                  onChange={(e) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      totalDays: Math.max(7, Number(e.target.value) || 60),
+                    }))
+                  }
+                  className="w-full rounded-xl border border-line bg-surface/50 px-3 py-2 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-card focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="dsaTarget"
+                  className="mb-1.5 block text-xs font-semibold text-muted"
+                >
+                  DSA problems target
+                </label>
+                <input
+                  id="dsaTarget"
+                  type="number"
+                  min={1}
+                  value={draft.dsaTarget}
+                  onChange={(e) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      dsaTarget: Math.max(1, Number(e.target.value) || 64),
+                    }))
+                  }
+                  className="w-full rounded-xl border border-line bg-surface/50 px-3 py-2 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-card focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="appsTarget"
+                  className="mb-1.5 block text-xs font-semibold text-muted"
+                >
+                  Applications target
+                </label>
+                <input
+                  id="appsTarget"
+                  type="number"
+                  min={1}
+                  value={draft.applicationsTarget}
+                  onChange={(e) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      applicationsTarget: Math.max(
+                        1,
+                        Number(e.target.value) || 60
+                      ),
+                    }))
+                  }
+                  className="w-full rounded-xl border border-line bg-surface/50 px-3 py-2 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-card focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingGoals(false)}
+                className="rounded-full border border-line bg-card px-4 py-1.5 text-xs font-semibold text-muted transition hover:text-ink"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={syncStatus === 'saving'}
+                className="rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-card transition hover:opacity-90 disabled:opacity-60"
+              >
+                {syncStatus === 'saving' ? 'Saving…' : 'Save goals'}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <svg className="h-4 w-4 text-muted" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                </svg>
+                <p className="mt-2 text-2xl font-bold text-ink">
+                  {draft.totalDays}
+                </p>
+                <p className="mt-0.5 text-xs text-muted">Total plan days</p>
+              </div>
+
+              <div>
+                <svg className="h-4 w-4 text-muted" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+                </svg>
+                <p className="mt-2 text-2xl font-bold text-ink">
+                  {draft.dsaTarget}
+                </p>
+                <p className="mt-0.5 text-xs text-muted">DSA problems</p>
+              </div>
+
+              <div>
+                <svg className="h-4 w-4 text-muted" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0" />
+                </svg>
+                <p className="mt-2 text-2xl font-bold text-ink">
+                  {draft.applicationsTarget}
+                </p>
+                <p className="mt-0.5 text-xs text-muted">Applications</p>
+              </div>
+            </div>
+
+            <div className="mt-4 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setEditingGoals(true)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:bg-surface"
+              >
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                </svg>
+                Edit goals
+              </button>
+            </div>
+          </>
+        )}
       </section>
 
       {/* Roadmap Phases */}
@@ -499,108 +598,245 @@ export function CustomizePlanPage() {
             <h3 className="text-base font-bold text-ink">
               Daily tasks by energy mode
             </h3>
-            <p className="mt-0.5 text-xs text-muted">
-              Configure the checklist items for Low, Normal, and High energy
-              days.
+            <p className="mt-1 text-xs text-muted">
+              Customize your daily routine based on your available energy.
             </p>
           </div>
           <button
             type="button"
             onClick={() => addTask(activeEnergy)}
-            className="rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-slate-200/60"
+            className="rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:bg-surface"
           >
             + Add task
           </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-surface p-1">
-          {ENERGY_MODES.map((m) => (
-            <button
-              key={m.value}
-              type="button"
-              onClick={() => setActiveEnergy(m.value)}
-              className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                activeEnergy === m.value
-                  ? 'bg-card text-brand-600 shadow-xs ring-1 ring-brand-500/20'
-                  : 'text-muted hover:text-ink'
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-4 space-y-2.5">
-          {draft.taskSets[activeEnergy].map((task, idx) => {
-            const isEnabled = task.enabled !== false;
+        <div className="mt-4 grid grid-cols-3 gap-3">
+          {ENERGY_MODES.map((m) => {
+            const isSelected = activeEnergy === m.value;
             return (
-              <div
-                key={`${activeEnergy}-${idx}`}
-                className={`grid grid-cols-1 gap-3 rounded-xl border border-line p-3.5 transition sm:grid-cols-12 ${
-                  isEnabled ? 'bg-surface/40' : 'bg-surface/20 opacity-65'
+              <button
+                key={m.value}
+                type="button"
+                onClick={() => {
+                  setActiveEnergy(m.value);
+                  setEditingTaskKey(null);
+                  setEditingTiming(false);
+                }}
+                className={`rounded-xl border px-3 py-3 text-center transition ${
+                  isSelected
+                    ? 'border-brand-500/40 bg-brand-50/70 ring-1 ring-brand-500/20'
+                    : 'border-line bg-surface/40 hover:bg-surface'
                 }`}
               >
-                <div className="sm:col-span-4">
-                  <label className="mb-1 block text-[11px] font-semibold text-muted">
-                    Task title
+                <span className="block text-sm font-bold text-ink">
+                  {m.label}
+                </span>
+                <span className="mt-1 block text-xs text-muted">
+                  {draft.energyDurations[m.value]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {(() => {
+          const activeMeta =
+            ENERGY_MODES.find((m) => m.value === activeEnergy) ??
+            ENERGY_MODES[1];
+          const activeCount = draft.taskSets[activeEnergy].filter(
+            (t) => t.enabled !== false
+          ).length;
+
+          return (
+            <div className="mt-5 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <h4 className="text-sm font-bold text-ink">
+                    {activeMeta.label} energy tasks
+                  </h4>
+                  <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-600">
+                    {activeCount} {activeCount === 1 ? 'task' : 'tasks'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingTiming((prev) => !prev)}
+                  className="inline-flex items-center gap-1 rounded-full border border-line bg-card px-2.5 py-1 text-[11px] font-semibold text-muted transition hover:text-ink"
+                >
+                  <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {editingTiming ? 'Close timing' : 'Edit timing'}
+                </button>
+              </div>
+
+              {editingTiming && (
+                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-brand-500/30 bg-surface/50 p-3">
+                  <label
+                    htmlFor="energyTimingInput"
+                    className="text-xs font-semibold text-muted"
+                  >
+                    {activeMeta.label} timing:
                   </label>
                   <input
+                    id="energyTimingInput"
                     type="text"
-                    value={task.title}
+                    value={draft.energyDurations[activeEnergy]}
                     onChange={(e) =>
-                      updateTask(activeEnergy, idx, { title: e.target.value })
+                      setDraft((prev) => ({
+                        ...prev,
+                        energyDurations: {
+                          ...prev.energyDurations,
+                          [activeEnergy]: e.target.value,
+                        },
+                      }))
                     }
-                    className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                    placeholder="e.g. 60–90 min"
+                    className="min-w-36 flex-1 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink focus:border-brand-500 focus:outline-none"
                   />
-                </div>
-                <div className="sm:col-span-5">
-                  <label className="mb-1 block text-[11px] font-semibold text-muted">
-                    Duration & description
-                  </label>
-                  <input
-                    type="text"
-                    value={task.detail}
-                    onChange={(e) =>
-                      updateTask(activeEnergy, idx, { detail: e.target.value })
-                    }
-                    className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
-                  />
-                </div>
-                <div className="flex items-end justify-between gap-2 sm:col-span-3">
-                  <div className="flex items-center gap-2 py-1">
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={isEnabled}
-                      aria-label={
-                        isEnabled
-                          ? `Hide ${task.title} for later`
-                          : `Show ${task.title}`
-                      }
-                      onClick={() =>
-                        updateTask(activeEnergy, idx, { enabled: !isEnabled })
-                      }
-                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:ring-2 focus:ring-brand-500/30 focus:outline-none ${
-                        isEnabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
-                      }`}
-                    >
-                      <span
-                        className={`inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow-xs transition-transform ${
-                          isEnabled ? 'translate-x-5.5' : 'translate-x-0.5'
-                        }`}
-                      />
-                    </button>
-                    <span className="text-xs font-medium text-muted">
-                      {isEnabled ? 'Active' : 'Saved'}
-                    </span>
-                  </div>
                   <button
                     type="button"
-                    onClick={() => removeTask(activeEnergy, idx)}
-                    disabled={draft.taskSets[activeEnergy].length <= 1}
-                    className="rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
+                    onClick={handleSave}
+                    disabled={syncStatus === 'saving'}
+                    className="rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold text-card transition hover:opacity-90 disabled:opacity-60"
                   >
-                    Remove
+                    {syncStatus === 'saving' ? 'Saving…' : 'Save timing'}
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
+        <div className="mt-3 space-y-2.5">
+          {draft.taskSets[activeEnergy].map((task, idx) => {
+            const isEnabled = task.enabled !== false;
+            const taskKey = `${activeEnergy}-${idx}`;
+            const isEditing = editingTaskKey === taskKey;
+            const { duration, description } = splitTaskDetail(task.detail);
+
+            return isEditing ? (
+              <div
+                key={taskKey}
+                className="rounded-xl border border-brand-500/35 bg-surface/50 p-4"
+              >
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-brand-600">
+                    Edit task
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => removeTask(activeEnergy, idx)}
+                      disabled={draft.taskSets[activeEnergy].length <= 1}
+                      className="rounded-lg px-2 py-1 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
+                    >
+                      Remove
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingTaskKey(null)}
+                      className="rounded-full border border-line bg-card px-3 py-1 text-xs font-semibold text-ink transition hover:bg-surface"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                  <div className="sm:col-span-5">
+                    <label className="mb-1 block text-[11px] font-semibold text-muted">
+                      Task title
+                    </label>
+                    <input
+                      type="text"
+                      value={task.title}
+                      onChange={(e) =>
+                        updateTask(activeEnergy, idx, { title: e.target.value })
+                      }
+                      className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-7">
+                    <label className="mb-1 block text-[11px] font-semibold text-muted">
+                      Duration & description
+                    </label>
+                    <input
+                      type="text"
+                      value={task.detail}
+                      onChange={(e) =>
+                        updateTask(activeEnergy, idx, { detail: e.target.value })
+                      }
+                      placeholder="20 min · Describe the output"
+                      className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={syncStatus === 'saving'}
+                  className="mt-3 w-full rounded-full bg-ink py-2 text-xs font-semibold text-card transition hover:opacity-90 disabled:opacity-60"
+                >
+                  {syncStatus === 'saving' ? 'Saving…' : 'Save task changes'}
+                </button>
+              </div>
+            ) : (
+              <div
+                key={taskKey}
+                className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3.5 transition ${
+                  isEnabled
+                    ? 'bg-surface/45 hover:border-brand-500/30'
+                    : 'bg-surface/20 opacity-60'
+                }`}
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-ink">{task.title}</p>
+                  <p className="mt-0.5 text-xs text-muted">{description}</p>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2.5">
+                  {duration && (
+                    <span className="rounded-full bg-card px-2.5 py-0.5 text-[11px] font-semibold text-muted ring-1 ring-line">
+                      {duration}
+                    </span>
+                  )}
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={isEnabled}
+                    aria-label={
+                      isEnabled
+                        ? `Hide ${task.title} for later`
+                        : `Show ${task.title}`
+                    }
+                    title={isEnabled ? 'Active (click to save for later)' : 'Saved for later (click to activate)'}
+                    onClick={() =>
+                      updateTask(activeEnergy, idx, { enabled: !isEnabled })
+                    }
+                    className={`relative inline-flex h-5.5 w-10 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:ring-2 focus:ring-brand-500/30 focus:outline-none ${
+                      isEnabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                        isEnabled ? 'translate-x-5' : 'translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setEditingTaskKey(taskKey)}
+                    aria-label={`Edit ${task.title}`}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-line bg-card text-muted transition hover:text-ink"
+                  >
+                    <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                    </svg>
                   </button>
                 </div>
               </div>

@@ -76,6 +76,7 @@ export interface PlanConfig {
   dsaTarget: number;
   applicationsTarget: number;
   phases: RoadmapPhase[];
+  energyDurations: Record<EnergyMode, string>;
   taskSets: Record<EnergyMode, TaskDefinition[]>;
   weeklyTargets: WeeklyTargetItem[];
 }
