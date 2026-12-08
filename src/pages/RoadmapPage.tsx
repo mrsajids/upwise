@@ -71,7 +71,7 @@ export function RoadmapPage() {
 
       {/* Phases List */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {phases.map((phase) => {
+        {phases.map((phase, idx) => {
           const isCompleted = metrics.currentDay > phase.endDay;
           const isActive =
             metrics.currentDay >= phase.startDay &&
@@ -85,27 +85,26 @@ export function RoadmapPage() {
                     100
                 )
               : 0;
+          const topicList = phase.topics
+            .split(/[,&]/)
+            .map((t) => t.trim())
+            .filter(Boolean);
 
           return (
             <div
               key={phase.id}
-              className={`rounded-2xl border p-6 shadow-xs transition ${
+              className={`rounded-2xl border p-5 shadow-xs transition ${
                 isActive
                   ? 'border-brand-500/40 bg-brand-50/40'
                   : isCompleted
-                    ? 'border-emerald-200 bg-emerald-50/30'
+                    ? 'border-emerald-200 bg-emerald-50/30 dark:border-emerald-500/25 dark:bg-emerald-500/10'
                     : 'border-line bg-card'
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="text-xs font-bold tracking-wide text-brand-500 uppercase">
-                    Days {phase.startDay}–{phase.endDay}
-                  </span>
-                  <h3 className="mt-1 text-base font-bold text-ink">
-                    {phase.title}
-                  </h3>
-                </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-brand-600 uppercase">
+                  Phase {String(idx + 1).padStart(2, '0')}
+                </span>
 
                 {isActive && (
                   <span className="rounded-full bg-brand-500 px-2.5 py-0.5 text-[11px] font-semibold text-white">
@@ -113,7 +112,7 @@ export function RoadmapPage() {
                   </span>
                 )}
                 {isCompleted && (
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
                     Completed
                   </span>
                 )}
@@ -124,16 +123,41 @@ export function RoadmapPage() {
                 )}
               </div>
 
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                {phase.topics}
-              </p>
+              <h3 className="mt-2.5 text-base font-bold text-ink">
+                {phase.title}
+              </h3>
+
+              <div className="mt-1.5 flex items-center gap-2 text-xs text-muted">
+                <span>
+                  Day {phase.startDay}–{phase.endDay}
+                </span>
+                <span className="rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold text-ink ring-1 ring-line">
+                  {phaseLength} {phaseLength === 1 ? 'day' : 'days'}
+                </span>
+              </div>
+
+              <div className="mt-3.5 border-t border-line/70 pt-3">
+                <p className="text-[10px] font-bold tracking-wider text-muted uppercase">
+                  Focus topics
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {topicList.map((topic, tIdx) => (
+                    <span
+                      key={`${phase.id}-${tIdx}`}
+                      className="rounded-full border border-line bg-surface/60 px-2.5 py-0.5 text-xs font-medium text-ink"
+                    >
+                      {topic}
+                    </span>
+                  ))}
+                </div>
+              </div>
 
               <div className="mt-4">
                 <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-muted">
                   <span>Phase progress</span>
                   <span>{phasePct}%</span>
                 </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-card ring-1 ring-line">
+                <div className="h-1.5 overflow-hidden rounded-full bg-surface ring-1 ring-line">
                   <div
                     className={`h-full rounded-full transition-all ${
                       isCompleted ? 'bg-emerald-500' : 'bg-brand-500'

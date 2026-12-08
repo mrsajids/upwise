@@ -55,6 +55,7 @@ export function CustomizePlanPage() {
   const { state, syncStatus, updatePlanConfig, resetPlanConfig } = useTracker();
   const [draftOverride, setDraftOverride] = useState<PlanConfig | null>(null);
   const [activeEnergy, setActiveEnergy] = useState<EnergyMode>('normal');
+  const [editingPhaseId, setEditingPhaseId] = useState<string | null>(null);
   const [editingTargets, setEditingTargets] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
@@ -67,6 +68,7 @@ export function CustomizePlanPage() {
   function handleSave() {
     updatePlanConfig(draft);
     setDraftOverride(null);
+    setEditingPhaseId(null);
     setEditingTargets(false);
     setSavedNotice('Custom plan saved and synced to cloud.');
   }
@@ -88,6 +90,7 @@ export function CustomizePlanPage() {
   }
 
   function addPhase() {
+    const newId = `phase-${Date.now()}`;
     setDraft((prev) => {
       const lastEnd = prev.phases[prev.phases.length - 1]?.endDay ?? 0;
       const startDay = Math.min(prev.totalDays, lastEnd + 1);
@@ -96,15 +99,16 @@ export function CustomizePlanPage() {
         phases: [
           ...prev.phases,
           {
-            id: `phase-${Date.now()}`,
+            id: newId,
             title: 'New phase',
-            topics: 'Add focus topics here',
+            topics: 'Topic 1, Topic 2',
             startDay,
             endDay: prev.totalDays,
           },
         ],
       };
     });
+    setEditingPhaseId(newId);
   }
 
   function removePhase(index: number) {
@@ -305,94 +309,186 @@ export function CustomizePlanPage() {
 
       {/* Roadmap Phases */}
       <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-ink">Roadmap phases</h3>
-            <p className="mt-0.5 text-xs text-muted">
-              Customize day ranges, phase names, and focus topics.
+            <p className="mt-1 text-xs text-muted">
+              Organize your learning journey into focused stages.
             </p>
           </div>
           <button
             type="button"
             onClick={addPhase}
-            className="rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-slate-200/60"
+            className="rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:bg-surface"
           >
             + Add phase
           </button>
         </div>
 
-        <div className="mt-4 space-y-3">
-          {draft.phases.map((phase, idx) => (
-            <div
-              key={phase.id}
-              className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-surface/40 p-4 sm:grid-cols-12"
-            >
-              <div className="sm:col-span-4">
-                <label className="mb-1 block text-[11px] font-semibold text-muted">
-                  Phase title
-                </label>
-                <input
-                  type="text"
-                  value={phase.title}
-                  onChange={(e) => updatePhase(idx, { title: e.target.value })}
-                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <label className="mb-1 block text-[11px] font-semibold text-muted">
-                  Start day
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  value={phase.startDay}
-                  onChange={(e) =>
-                    updatePhase(idx, {
-                      startDay: Math.max(1, Number(e.target.value) || 1),
-                    })
-                  }
-                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <label className="mb-1 block text-[11px] font-semibold text-muted">
-                  End day
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  value={phase.endDay}
-                  onChange={(e) =>
-                    updatePhase(idx, {
-                      endDay: Math.max(1, Number(e.target.value) || 1),
-                    })
-                  }
-                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
-                />
-              </div>
-              <div className="sm:col-span-3">
-                <label className="mb-1 block text-[11px] font-semibold text-muted">
-                  Topics
-                </label>
-                <input
-                  type="text"
-                  value={phase.topics}
-                  onChange={(e) => updatePhase(idx, { topics: e.target.value })}
-                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
-                />
-              </div>
-              <div className="flex items-end sm:col-span-1">
+        <div className="mt-4 space-y-3.5">
+          {draft.phases.map((phase, idx) => {
+            const isEditing = editingPhaseId === phase.id;
+            const duration = Math.max(1, phase.endDay - phase.startDay + 1);
+            const topicList = phase.topics
+              .split(/[,&]/)
+              .map((t) => t.trim())
+              .filter(Boolean);
+
+            return isEditing ? (
+              <div
+                key={phase.id}
+                className="rounded-xl border border-brand-500/35 bg-surface/50 p-4"
+              >
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-brand-600 uppercase">
+                    Phase {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => removePhase(idx)}
+                      disabled={draft.phases.length <= 1}
+                      className="rounded-lg px-2 py-1 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
+                    >
+                      Remove
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingPhaseId(null)}
+                      className="rounded-full border border-line bg-card px-3 py-1 text-xs font-semibold text-ink transition hover:bg-surface"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                  <div className="sm:col-span-6">
+                    <label className="mb-1 block text-[11px] font-semibold text-muted">
+                      Phase title
+                    </label>
+                    <input
+                      type="text"
+                      value={phase.title}
+                      onChange={(e) =>
+                        updatePhase(idx, { title: e.target.value })
+                      }
+                      className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="mb-1 block text-[11px] font-semibold text-muted">
+                      Start day
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      value={phase.startDay}
+                      onChange={(e) =>
+                        updatePhase(idx, {
+                          startDay: Math.max(1, Number(e.target.value) || 1),
+                        })
+                      }
+                      className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="mb-1 block text-[11px] font-semibold text-muted">
+                      End day
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      value={phase.endDay}
+                      onChange={(e) =>
+                        updatePhase(idx, {
+                          endDay: Math.max(1, Number(e.target.value) || 1),
+                        })
+                      }
+                      className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-12">
+                    <label className="mb-1 block text-[11px] font-semibold text-muted">
+                      Focus topics (comma-separated)
+                    </label>
+                    <input
+                      type="text"
+                      value={phase.topics}
+                      onChange={(e) =>
+                        updatePhase(idx, { topics: e.target.value })
+                      }
+                      placeholder="JavaScript, React, TypeScript, Testing"
+                      className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
                 <button
                   type="button"
-                  onClick={() => removePhase(idx)}
-                  disabled={draft.phases.length <= 1}
-                  className="w-full rounded-lg border border-line bg-card px-2 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
+                  onClick={handleSave}
+                  disabled={syncStatus === 'saving'}
+                  className="mt-3 w-full rounded-full bg-ink py-2 text-xs font-semibold text-card transition hover:opacity-90 disabled:opacity-60"
                 >
-                  Remove
+                  {syncStatus === 'saving' ? 'Saving…' : 'Save phase changes'}
                 </button>
               </div>
-            </div>
-          ))}
+            ) : (
+              <div
+                key={phase.id}
+                className="rounded-xl border border-line bg-surface/45 p-4 transition hover:border-brand-500/30"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-brand-600 uppercase">
+                    Phase {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setEditingPhaseId(phase.id)}
+                    aria-label={`Edit ${phase.title}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-line bg-card px-2.5 py-1 text-[11px] font-semibold text-muted transition hover:text-ink"
+                  >
+                    <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                    </svg>
+                    Edit
+                  </button>
+                </div>
+
+                <h4 className="mt-2.5 text-base font-bold text-ink">
+                  {phase.title}
+                </h4>
+
+                <div className="mt-1.5 flex items-center gap-2 text-xs text-muted">
+                  <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                  </svg>
+                  <span>
+                    Day {phase.startDay}–{phase.endDay}
+                  </span>
+                  <span className="rounded-full bg-card px-2 py-0.5 text-[11px] font-semibold text-ink ring-1 ring-line">
+                    {duration} {duration === 1 ? 'day' : 'days'}
+                  </span>
+                </div>
+
+                <div className="mt-3.5 border-t border-line/70 pt-3">
+                  <p className="text-[10px] font-bold tracking-wider text-muted uppercase">
+                    Focus topics
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {topicList.map((topic, tIdx) => (
+                      <span
+                        key={`${phase.id}-${tIdx}`}
+                        className="rounded-full border border-line bg-card px-2.5 py-0.5 text-xs font-medium text-ink"
+                      >
+                        {topic}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
