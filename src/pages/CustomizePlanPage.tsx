@@ -63,8 +63,15 @@ function getTargetIcon(label: string): ReactNode {
 }
 
 export function CustomizePlanPage() {
-  const { state, syncStatus, updatePlanConfig, resetPlanConfig } = useTracker();
+  const {
+    state,
+    syncStatus,
+    setStartDate,
+    updatePlanConfig,
+    resetPlanConfig,
+  } = useTracker();
   const [draftOverride, setDraftOverride] = useState<PlanConfig | null>(null);
+  const [startDateDraft, setStartDateDraft] = useState<string | null>(null);
   const [activeEnergy, setActiveEnergy] = useState<EnergyMode>('normal');
   const [editingGoals, setEditingGoals] = useState(false);
   const [editingPhaseId, setEditingPhaseId] = useState<string | null>(null);
@@ -74,6 +81,7 @@ export function CustomizePlanPage() {
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
   const draft = draftOverride ?? state.planConfig;
+  const startDateValue = startDateDraft ?? state.start;
 
   function setDraft(updater: (prev: PlanConfig) => PlanConfig) {
     setDraftOverride((prev) => updater(prev ?? state.planConfig));
@@ -81,7 +89,11 @@ export function CustomizePlanPage() {
 
   function handleSave() {
     updatePlanConfig(draft);
+    if (startDateDraft && startDateDraft !== state.start) {
+      setStartDate(startDateDraft);
+    }
     setDraftOverride(null);
+    setStartDateDraft(null);
     setEditingGoals(false);
     setEditingPhaseId(null);
     setEditingTaskKey(null);
@@ -266,7 +278,23 @@ export function CustomizePlanPage() {
 
         {editingGoals ? (
           <>
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <label
+                  htmlFor="planStartDate"
+                  className="mb-1.5 block text-xs font-semibold text-muted"
+                >
+                  Plan start date
+                </label>
+                <input
+                  id="planStartDate"
+                  type="date"
+                  value={startDateValue}
+                  onChange={(e) => setStartDateDraft(e.target.value)}
+                  className="w-full rounded-xl border border-line bg-surface/50 px-3 py-2 text-sm font-semibold text-ink focus:border-brand-500 focus:bg-card focus:outline-none"
+                />
+              </div>
+
               <div>
                 <label
                   htmlFor="totalDays"
@@ -341,7 +369,10 @@ export function CustomizePlanPage() {
             <div className="mt-4 flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setEditingGoals(false)}
+                onClick={() => {
+                  setStartDateDraft(null);
+                  setEditingGoals(false);
+                }}
                 className="rounded-full border border-line bg-card px-4 py-1.5 text-xs font-semibold text-muted transition hover:text-ink"
               >
                 Cancel
@@ -358,10 +389,23 @@ export function CustomizePlanPage() {
           </>
         ) : (
           <>
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
               <div>
                 <svg className="h-4 w-4 text-muted" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                </svg>
+                <p className="mt-2 text-lg font-bold text-ink">
+                  {new Date(`${startDateValue}T12:00:00`).toLocaleDateString(
+                    undefined,
+                    { month: 'short', day: 'numeric', year: 'numeric' }
+                  )}
+                </p>
+                <p className="mt-0.5 text-xs text-muted">Plan start date</p>
+              </div>
+
+              <div>
+                <svg className="h-4 w-4 text-muted" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <p className="mt-2 text-2xl font-bold text-ink">
                   {draft.totalDays}

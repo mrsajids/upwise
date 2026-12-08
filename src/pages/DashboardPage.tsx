@@ -1,6 +1,10 @@
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { DailyQuoteBanner } from '../components/DailyQuoteBanner';
 import { useTracker } from '../hooks/useTracker';
+import { quoteService } from '../services/quoteService';
 import type { EnergyMode } from '../types/tracker';
+import type { Quote } from '../utils/quotes';
 import {
   calculateDashboardMetrics,
   getActiveTasks,
@@ -15,15 +19,67 @@ const ENERGY_OPTIONS: { value: EnergyMode; label: string; duration: string }[] =
     { value: 'high', label: 'High', duration: '2 hrs' },
   ];
 
+const THEME_CACHE_KEY = 'upwise_banner_theme';
+
+function getSavedThemeIndex(): number {
+  try {
+    const raw = localStorage.getItem(THEME_CACHE_KEY);
+    if (raw !== null) {
+      const parsed = Number(raw);
+      if (Number.isInteger(parsed) && parsed >= 0) {
+        return parsed;
+      }
+    }
+    const initial = Math.floor(Math.random() * 6);
+    localStorage.setItem(THEME_CACHE_KEY, String(initial));
+    return initial;
+  } catch {
+    return 0;
+  }
+}
+
 export function DashboardPage() {
+  const [quote, setQuote] = useState<Quote>(() =>
+    quoteService.getCachedOrFallback()
+  );
+  const [bannerThemeIndex, setBannerThemeIndex] = useState<number>(
+    getSavedThemeIndex
+  );
+  const [loadingQuote, setLoadingQuote] = useState(false);
   const {
     state,
     syncStatus,
     syncError,
-    setStartDate,
     setEnergyMode,
     toggleTask,
   } = useTracker();
+
+  const refreshQuote = useCallback(async () => {
+    setLoadingQuote(true);
+    setBannerThemeIndex((prev) => {
+      const nextIndex = (prev + 1) % 6;
+      try {
+        localStorage.setItem(THEME_CACHE_KEY, String(nextIndex));
+      } catch {
+        // Ignore storage errors
+      }
+      return nextIndex;
+    });
+    const next = await quoteService.fetchRandomQuote();
+    setQuote(next);
+    setLoadingQuote(false);
+  }, []);
+
+  useEffect(() => {
+    if (quoteService.getCached()) return;
+    let active = true;
+    quoteService.fetchRandomQuote().then((next) => {
+      if (active) setQuote(next);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const metrics = calculateDashboardMetrics(state);
   const { phases, taskSets, weeklyTargets } = state.planConfig;
@@ -51,73 +107,19 @@ export function DashboardPage() {
         ? { label: 'Habit protected', style: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/15' }
         : { label: 'In progress', style: 'bg-amber-50 text-amber-700 ring-1 ring-amber-600/15' };
 
-  const syncBadge =
-    syncStatus === 'synced'
-      ? { label: 'Cloud synced', style: 'bg-emerald-50 text-emerald-700' }
-      : syncStatus === 'saving'
-        ? { label: 'Saving…', style: 'bg-amber-50 text-amber-700' }
-        : syncStatus === 'error'
-          ? { label: 'Sync issue', style: 'bg-red-50 text-red-700' }
-          : { label: 'Loading…', style: 'bg-slate-100 text-slate-600' };
-
   return (
     <div className="space-y-6">
-      {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-500 via-brand-600 to-indigo-700 p-6 text-white shadow-lg shadow-brand-500/15">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-white/10 blur-2xl"
-        />
-        <div className="relative flex flex-col justify-between gap-5 md:flex-row md:items-center">
-          <div className="max-w-xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-xs">
-                Day {metrics.currentDay} of {metrics.totalDays} · {metrics.phase}
-              </span>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${syncBadge.style}`}
-              >
-                {syncBadge.label}
-              </span>
-            </div>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-              Consistency beats intensity.
-            </h2>
-            <p className="mt-1.5 text-sm text-indigo-100">
-              Protect the 20-minute minimum on busy days and keep moving
-              through your 60-day job switch plan.
-            </p>
-            <div className="mt-4 max-w-md">
-              <div className="mb-1.5 flex items-center justify-between text-xs text-indigo-100">
-                <span>Overall 60-day timeline</span>
-                <span className="font-semibold text-white">{metrics.planPct}%</span>
-              </div>
-              <div className="h-2 overflow-hidden rounded-full bg-white/20">
-                <div
-                  className="h-full rounded-full bg-white transition-all duration-300"
-                  style={{ width: `${metrics.planPct}%` }}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="shrink-0 rounded-2xl bg-white/12 p-4 backdrop-blur-sm ring-1 ring-white/20">
-            <label
-              htmlFor="planStartDate"
-              className="block text-[11px] font-semibold tracking-wide text-indigo-100 uppercase"
-            >
-              Plan start date
-            </label>
-            <input
-              id="planStartDate"
-              type="date"
-              value={state.start}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-white/25 bg-white/15 px-3 py-2 text-sm font-semibold text-white scheme-dark focus:border-white focus:outline-none"
-            />
-          </div>
-        </div>
-      </section>
+      <DailyQuoteBanner
+        currentDay={metrics.currentDay}
+        totalDays={metrics.totalDays}
+        phase={metrics.phase}
+        quote={quote.text}
+        author={quote.author}
+        themeIndex={bannerThemeIndex}
+        isSynced={syncStatus === 'synced'}
+        isLoading={loadingQuote}
+        onNewQuote={refreshQuote}
+      />
 
       {syncError && (
         <div

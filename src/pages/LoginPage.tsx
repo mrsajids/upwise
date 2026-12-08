@@ -128,12 +128,9 @@ export function LoginPage() {
               role="tab"
               aria-selected={mode === 'signup'}
               onClick={() => handleModeChange('signup')}
-              disabled={submitting}
-              className={`rounded-lg py-2 text-sm font-semibold transition ${
-                mode === 'signup'
-                  ? 'bg-card text-ink shadow-xs ring-1 ring-slate-900/5'
-                  : 'text-muted hover:text-ink'
-              }`}
+              disabled
+              title="Sign up is currently disabled"
+              className="cursor-not-allowed rounded-lg py-2 text-sm font-semibold text-muted/60 opacity-50"
             >
               Create account
             </button>

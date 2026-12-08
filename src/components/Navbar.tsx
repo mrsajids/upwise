@@ -14,27 +14,27 @@ const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
     subtitle: 'Your 60-day execution overview',
   },
   '/daily': {
-    title: 'Daily Tracker',
+    title: 'Daily Progress',
     subtitle: 'Protect the habit with Minimum, Normal, or High mode',
   },
   '/roadmap': {
-    title: '60-Day Roadmap',
+    title: 'My Roadmap',
     subtitle: 'Four phases from fundamentals to interview execution',
   },
   '/weekly': {
-    title: 'Weekly Review',
+    title: 'Weekly Insights',
     subtitle: 'Steady progress, blockers, and next week adjustments',
   },
   '/pipeline': {
-    title: 'Job Pipeline',
+    title: 'Job Tracker',
     subtitle: 'Track applications, recruiter calls, and interview rounds',
   },
   '/calendar': {
-    title: '60-Day Calendar',
-    subtitle: 'Review or update any day in your 60-day plan',
+    title: 'My Schedule',
+    subtitle: 'Review or update any day in your plan',
   },
   '/customize': {
-    title: 'Customize Plan',
+    title: 'Plan Settings',
     subtitle: 'Tailor duration, targets, phases, and daily tasks',
   },
 };
