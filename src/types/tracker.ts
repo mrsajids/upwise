@@ -66,7 +66,9 @@ export interface RoadmapPhase {
 
 export interface WeeklyTargetItem {
   label: string;
-  target: string;
+  minimum: number;
+  stretch: number;
+  unit: string;
 }
 
 export interface PlanConfig {

@@ -244,7 +244,11 @@ export function WeeklyReviewPage() {
                   className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0"
                 >
                   <dt className="text-muted">{row.label}</dt>
-                  <dd className="font-semibold text-ink">{row.target}</dd>
+                  <dd className="font-semibold text-ink">
+                    {row.minimum === row.stretch
+                      ? `${row.minimum}${row.unit ? ` ${row.unit}` : ''}`
+                      : `${row.minimum}–${row.stretch}${row.unit ? ` ${row.unit}` : ''}`}
+                  </dd>
                 </div>
               ))}
             </dl>

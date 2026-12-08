@@ -8,6 +8,7 @@ import type {
   RoadmapPhase,
   TaskDefinition,
   TrackerState,
+  WeeklyTargetItem,
 } from '../types/tracker';
 
 export const TASK_SETS: Record<EnergyMode, TaskDefinition[]> = {
@@ -94,13 +95,54 @@ export const ROADMAP_PHASES: RoadmapPhase[] = [
   },
 ];
 
-export const DEFAULT_WEEKLY_TARGETS = [
-  { label: 'Study days', target: '5–6' },
-  { label: 'DSA problems', target: '6–8' },
-  { label: 'Technical topics', target: '2–3' },
-  { label: 'SprintIQ sessions', target: '2' },
-  { label: 'Applications', target: '5–10' },
+export const DEFAULT_WEEKLY_TARGETS: WeeklyTargetItem[] = [
+  { label: 'Study days', minimum: 4, stretch: 6, unit: 'days' },
+  { label: 'DSA problems', minimum: 5, stretch: 8, unit: 'problems' },
+  { label: 'Technical topics', minimum: 2, stretch: 3, unit: 'topics' },
+  { label: 'SprintIQ sessions', minimum: 2, stretch: 4, unit: 'sessions' },
+  { label: 'Applications', minimum: 5, stretch: 10, unit: 'apps' },
 ];
+
+function normalizeWeeklyTargets(raw: unknown): WeeklyTargetItem[] {
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return DEFAULT_WEEKLY_TARGETS.map((w) => ({ ...w }));
+  }
+
+  return raw.map((item, idx) => {
+    const fallback = DEFAULT_WEEKLY_TARGETS[idx] ?? {
+      label: 'Target',
+      minimum: 1,
+      stretch: 2,
+      unit: '',
+    };
+    if (!item || typeof item !== 'object') return { ...fallback };
+    const obj = item as Partial<WeeklyTargetItem> & { target?: string };
+
+    if (typeof obj.minimum === 'number' && typeof obj.stretch === 'number') {
+      return {
+        label: typeof obj.label === 'string' && obj.label ? obj.label : fallback.label,
+        minimum: Math.max(0, Math.round(obj.minimum)),
+        stretch: Math.max(0, Math.round(obj.stretch)),
+        unit: typeof obj.unit === 'string' ? obj.unit : fallback.unit,
+      };
+    }
+
+    // Backward compatibility for legacy { label, target: "5–6" }
+    const legacyNums =
+      typeof obj.target === 'string'
+        ? obj.target.match(/\d+/g)?.map(Number) ?? []
+        : [];
+    const minimum = legacyNums[0] ?? fallback.minimum;
+    const stretch = legacyNums[1] ?? Math.max(minimum, fallback.stretch);
+
+    return {
+      label: typeof obj.label === 'string' && obj.label ? obj.label : fallback.label,
+      minimum,
+      stretch,
+      unit: fallback.unit,
+    };
+  });
+}
 
 export function createDefaultPlanConfig(): PlanConfig {
   return {
@@ -153,10 +195,7 @@ export function normalizePlanConfig(raw: unknown): PlanConfig {
           ? data.taskSets.high
           : fallback.taskSets.high,
     },
-    weeklyTargets:
-      Array.isArray(data.weeklyTargets) && data.weeklyTargets.length > 0
-        ? data.weeklyTargets
-        : fallback.weeklyTargets,
+    weeklyTargets: normalizeWeeklyTargets(data.weeklyTargets),
   };
 }
 

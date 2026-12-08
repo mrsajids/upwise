@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTracker } from '../hooks/useTracker';
 import type {
   EnergyMode,
@@ -14,10 +14,48 @@ const ENERGY_MODES: { value: EnergyMode; label: string }[] = [
   { value: 'high', label: 'High · 2 hrs' },
 ];
 
+function getTargetIcon(label: string): ReactNode {
+  const lower = label.toLowerCase();
+  if (lower.includes('day') || lower.includes('calendar')) {
+    return (
+      <svg className="h-4 w-4 text-muted" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+      </svg>
+    );
+  }
+  if (lower.includes('dsa') || lower.includes('code') || lower.includes('problem')) {
+    return (
+      <svg className="h-4 w-4 text-muted" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+      </svg>
+    );
+  }
+  if (lower.includes('topic') || lower.includes('learn') || lower.includes('study')) {
+    return (
+      <svg className="h-4 w-4 text-muted" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+      </svg>
+    );
+  }
+  if (lower.includes('sprint') || lower.includes('project') || lower.includes('session')) {
+    return (
+      <svg className="h-4 w-4 text-muted" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+      </svg>
+    );
+  }
+  return (
+    <svg className="h-4 w-4 text-muted" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+    </svg>
+  );
+}
+
 export function CustomizePlanPage() {
   const { state, syncStatus, updatePlanConfig, resetPlanConfig } = useTracker();
   const [draftOverride, setDraftOverride] = useState<PlanConfig | null>(null);
   const [activeEnergy, setActiveEnergy] = useState<EnergyMode>('normal');
+  const [editingTargets, setEditingTargets] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
 
   const draft = draftOverride ?? state.planConfig;
@@ -29,6 +67,7 @@ export function CustomizePlanPage() {
   function handleSave() {
     updatePlanConfig(draft);
     setDraftOverride(null);
+    setEditingTargets(false);
     setSavedNotice('Custom plan saved and synced to cloud.');
   }
 
@@ -137,7 +176,7 @@ export function CustomizePlanPage() {
       ...prev,
       weeklyTargets: [
         ...prev.weeklyTargets,
-        { label: 'New target', target: '1–2' },
+        { label: 'New target', minimum: 1, stretch: 2, unit: 'items' },
       ],
     }));
   }
@@ -476,63 +515,197 @@ export function CustomizePlanPage() {
 
       {/* Weekly Targets */}
       <section className="rounded-2xl bg-card p-6 shadow-xs ring-1 ring-line">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-ink">Weekly targets</h3>
-            <p className="mt-0.5 text-xs text-muted">
-              Adjust your weekly direction benchmarks.
+            <div className="flex items-center gap-2.5">
+              <h3 className="text-base font-bold text-ink">Weekly targets</h3>
+              <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-600">
+                Per week
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-muted">
+              Customize your weekly learning benchmarks.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={addWeeklyTarget}
-            className="rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-slate-200/60"
-          >
-            + Add target
-          </button>
-        </div>
-
-        <div className="mt-4 space-y-2.5">
-          {draft.weeklyTargets.map((item, idx) => (
-            <div
-              key={idx}
-              className="grid grid-cols-1 gap-3 rounded-xl border border-line bg-surface/40 p-3.5 sm:grid-cols-12"
-            >
-              <div className="sm:col-span-7">
-                <input
-                  type="text"
-                  value={item.label}
-                  onChange={(e) =>
-                    updateWeeklyTarget(idx, { label: e.target.value })
-                  }
-                  placeholder="Metric name"
-                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
-                />
-              </div>
-              <div className="sm:col-span-4">
-                <input
-                  type="text"
-                  value={item.target}
-                  onChange={(e) =>
-                    updateWeeklyTarget(idx, { target: e.target.value })
-                  }
-                  placeholder="Target (e.g. 5–6)"
-                  className="w-full rounded-lg border border-line bg-card px-2.5 py-1.5 text-sm text-ink focus:border-brand-500 focus:outline-none"
-                />
-              </div>
-              <div className="sm:col-span-1">
+          <div className="flex items-center gap-2">
+            {editingTargets ? (
+              <>
                 <button
                   type="button"
-                  onClick={() => removeWeeklyTarget(idx)}
-                  disabled={draft.weeklyTargets.length <= 1}
-                  className="w-full rounded-lg border border-line bg-card px-2 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
+                  onClick={addWeeklyTarget}
+                  className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:bg-slate-200/60"
                 >
-                  Remove
+                  + Add target
                 </button>
-              </div>
-            </div>
-          ))}
+                <button
+                  type="button"
+                  onClick={() => setEditingTargets(false)}
+                  className="rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-muted transition hover:text-ink"
+                >
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setEditingTargets(true)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:bg-surface"
+              >
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                </svg>
+                Edit
+              </button>
+            )}
+          </div>
         </div>
+
+        {editingTargets ? (
+          <div className="mt-4 divide-y divide-line">
+            {draft.weeklyTargets.map((item, idx) => (
+              <div key={idx} className="py-4 first:pt-2 last:pb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <input
+                    type="text"
+                    value={item.label}
+                    onChange={(e) =>
+                      updateWeeklyTarget(idx, { label: e.target.value })
+                    }
+                    aria-label="Target metric name"
+                    placeholder="Metric name"
+                    className="rounded-lg border border-line bg-card px-2.5 py-1 text-sm font-bold text-ink focus:border-brand-500 focus:outline-none"
+                  />
+
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={item.unit}
+                      onChange={(e) =>
+                        updateWeeklyTarget(idx, { unit: e.target.value })
+                      }
+                      aria-label="Unit"
+                      placeholder="unit (e.g. days)"
+                      className="w-24 rounded-lg border border-line bg-surface/60 px-2 py-1 text-xs text-muted focus:border-brand-500 focus:bg-card focus:text-ink focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeWeeklyTarget(idx)}
+                      disabled={draft.weeklyTargets.length <= 1}
+                      className="rounded-lg px-2 py-1 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-40"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-muted">
+                      Min
+                    </label>
+                    <div className="mt-1 flex items-baseline gap-1.5">
+                      <input
+                        type="number"
+                        min={0}
+                        value={item.minimum}
+                        onChange={(e) =>
+                          updateWeeklyTarget(idx, {
+                            minimum: Math.max(0, Number(e.target.value) || 0),
+                          })
+                        }
+                        aria-label={`${item.label} minimum`}
+                        className="w-20 rounded-lg border border-line bg-surface/50 px-2.5 py-1 text-lg font-bold text-emerald-600 dark:text-emerald-400 focus:border-brand-500 focus:bg-card focus:outline-none"
+                      />
+                      {item.unit && (
+                        <span className="text-xs text-muted">
+                          {item.unit} / week
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-muted">
+                      Max
+                    </label>
+                    <div className="mt-1 flex items-baseline gap-1.5">
+                      <input
+                        type="number"
+                        min={0}
+                        value={item.stretch}
+                        onChange={(e) =>
+                          updateWeeklyTarget(idx, {
+                            stretch: Math.max(0, Number(e.target.value) || 0),
+                          })
+                        }
+                        aria-label={`${item.label} max`}
+                        className="w-20 rounded-lg border border-line bg-surface/50 px-2.5 py-1 text-lg font-bold text-ink focus:border-brand-500 focus:bg-card focus:outline-none"
+                      />
+                      {item.unit && (
+                        <span className="text-xs text-muted">
+                          {item.unit} / week
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {draft.weeklyTargets.map((item, idx) => (
+              <div
+                key={idx}
+                className="rounded-xl border border-line bg-surface/45 p-3.5 transition hover:border-brand-500/30"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-card ring-1 ring-line">
+                      {getTargetIcon(item.label)}
+                    </span>
+                    <span className="truncate text-sm font-bold text-ink">
+                      {item.label}
+                    </span>
+                  </div>
+                  <span className="shrink-0 text-[11px] font-medium text-muted">
+                    {item.unit ? `${item.unit} / wk` : 'per wk'}
+                  </span>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-3 border-t border-line/70 pt-2.5">
+                  <div>
+                    <span className="block text-[11px] font-medium text-muted">
+                      Min
+                    </span>
+                    <span className="mt-0.5 block text-xl leading-tight font-bold text-emerald-500">
+                      {item.minimum}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] font-medium text-muted">
+                      Max
+                    </span>
+                    <span className="mt-0.5 block text-xl leading-tight font-bold text-ink">
+                      {item.stretch}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {editingTargets && (
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={syncStatus === 'saving'}
+            className="mt-5 w-full rounded-full bg-ink py-2.5 text-sm font-semibold text-card shadow-xs transition hover:opacity-90 disabled:opacity-60"
+          >
+            {syncStatus === 'saving' ? 'Saving…' : 'Save weekly targets'}
+          </button>
+        )}
       </section>
     </div>
   );
