@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { TaskChecklistItem } from '../components/TaskChecklistItem';
 import { useTracker } from '../hooks/useTracker';
 import type { EnergyMode } from '../types/tracker';
 import {
@@ -204,36 +205,14 @@ export function DailyTrackerPage() {
         </div>
 
         <div className="mt-4 space-y-2.5">
-          {tasks.map(({ task, index }) => {
-            const checked = entry.checks.includes(index);
-            return (
-              <label
-                key={`${index}-${task.title}`}
-                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
-                  checked
-                    ? 'border-emerald-200 bg-emerald-50/60'
-                    : 'border-line bg-card hover:bg-surface/60'
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => toggleTask(selectedDate, index)}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-emerald-600"
-                />
-                <div className="min-w-0 flex-1">
-                  <span
-                    className={`block text-sm font-semibold ${
-                      checked ? 'text-emerald-900 line-through' : 'text-ink'
-                    }`}
-                  >
-                    {task.title}
-                  </span>
-                  <span className="block text-xs text-muted">{task.detail}</span>
-                </div>
-              </label>
-            );
-          })}
+          {tasks.map(({ task, index }) => (
+            <TaskChecklistItem
+              key={`${index}-${task.title}`}
+              task={task}
+              checked={entry.checks.includes(index)}
+              onToggle={() => toggleTask(selectedDate, index)}
+            />
+          ))}
         </div>
 
         <div className="mt-4 flex justify-end">

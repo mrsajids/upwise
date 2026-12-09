@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DailyQuoteBanner } from '../components/DailyQuoteBanner';
+import { TaskChecklistItem } from '../components/TaskChecklistItem';
 import { useTracker } from '../hooks/useTracker';
 import { quoteService } from '../services/quoteService';
 import type { EnergyMode } from '../types/tracker';
@@ -291,38 +292,14 @@ export function DashboardPage() {
             </div>
 
             <div className="mt-4 space-y-2.5">
-              {todayTasks.map(({ task, index }) => {
-                const checked = todayEntry.checks.includes(index);
-                return (
-                  <label
-                    key={`${index}-${task.title}`}
-                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${
-                      checked
-                        ? 'border-emerald-200 bg-emerald-50/60'
-                        : 'border-line bg-card hover:bg-surface/60'
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleTask(metrics.today, index)}
-                      className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-emerald-600"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <span
-                        className={`block text-sm font-semibold ${
-                          checked ? 'text-emerald-900 line-through' : 'text-ink'
-                        }`}
-                      >
-                        {task.title}
-                      </span>
-                      <span className="block text-xs text-muted">
-                        {task.detail}
-                      </span>
-                    </div>
-                  </label>
-                );
-              })}
+              {todayTasks.map(({ task, index }) => (
+                <TaskChecklistItem
+                  key={`${index}-${task.title}`}
+                  task={task}
+                  checked={todayEntry.checks.includes(index)}
+                  onToggle={() => toggleTask(metrics.today, index)}
+                />
+              ))}
             </div>
 
             <div className="mt-4 flex justify-end">
